@@ -20,6 +20,9 @@ export default function RootLayout({
         <main>{children}</main>
         <SpeedInsights />
         <Analytics />
+        <footer className="py-6 text-center text-sm text-gray-400">
+          <p>Last Modified 08/29/2026</p>
+        </footer>
         <Script src="https://cdn.jsdelivr.net/npm/preline@2.1.0/dist/preline.min.js" strategy="afterInteractive" />
       </body>
     </html>
