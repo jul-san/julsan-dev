@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 const EXPERIENCE = [
+  { company: "Symbotic", href: "https://www.symbotic.com/", date: "Fall 2026", logo: "/image/resume/symbotic-logo.png" },
   { company: "Johns Hopkins Applied Physics Laboratory", href: "https://www.jhuapl.edu/", date: "Summer 2026", logo: "/image/resume/jhu-apl-logo.jpg" },
   { company: "Pfizer", href: "https://www.pfizer.com/", date: "Summer 2025", logo: "/image/resume/pfizer-logo-new.jpg" },
   { company: "MIT Lincoln Laboratory", href: "https://www.ll.mit.edu/", date: "Summer 2024", logo: "/image/resume/mitll-logo.jpg" },
@@ -23,9 +24,9 @@ export default function Home() {
           <p className="leading-relaxed mb-5">
             I&apos;m an undergraduate at Florida State University
             (go &apos;Noles!), studying computer science. My recent interests span aerospace, defense,
-            govtech, and robotics, though I&apos;m always open to exploring new domains. I enjoy working
-            primarily in compiled languages (C++, Java, Rust, some C#), along with Python. I&apos;m
-            especially interested in building internal tools that support engineers across other disciplines.
+            and robotics, though I&apos;m always open to exploring new industries! I specialize primarily in backend,
+            working with compiled languages (C++, Java, Rust, some C#), along with Python for protoyping. I
+            especially enjoy building enterprise tools that support engineers across many disciplines!
           </p>
           <div className="flex flex-wrap gap-4 text-sm">
             <a href="mailto:julianwsan@pm.me" className="underline hover:opacity-60">Email</a>
@@ -105,12 +106,12 @@ export default function Home() {
         <p className="leading-relaxed mb-3">
           In my free time, I enjoy playing video games! Overwatch is my most played game, where I&apos;ve ranked Top 500
           globally, and Dead by Daylight, where I&apos;ve reached Rank 1 in both Killer and Survivor
-          (which is about as useful as it sounds). Some other games that I enjoy are Fallout 4, Minecraft, Stardew Valley, and Rainbow Six Siege.
+          (which are both about as useful as it sounds). Some other games that I enjoy are Fallout 4, Minecraft, Stardew Valley, and Rainbow Six Siege.
         </p>
         <p className="leading-relaxed">
           I also love hiking and exploring new places. I&apos;ve summited 지리산 (Jirisan), mainland South
           Korea&apos;s tallest mountain, and solo traveled to Thailand. I&apos;ve even eaten at every restaurant 
-          in Boston&apos;s Chinatown and am always hunting for something new. You can find my takes on my{" "}
+          in Boston&apos;s Chinatown (seriously!) and am always hunting for something new. You can find my takes on my{" "}
           <a href="https://beliapp.co/app/julianwsanchez" target="_blank" rel="noopener noreferrer" className="underline hover:opacity-60">
             Beli
           </a>{" "}
