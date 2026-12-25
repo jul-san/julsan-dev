@@ -1,6 +1,5 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
 import { hand, marker } from "./fonts";
@@ -21,7 +20,6 @@ export default function RootLayout({
         <main>{children}</main>
         <SpeedInsights />
         <Analytics />
-        <Script src="https://cdn.jsdelivr.net/npm/preline@2.1.0/dist/preline.min.js" strategy="afterInteractive" />
       </body>
     </html>
   );
