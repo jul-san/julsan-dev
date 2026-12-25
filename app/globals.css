@@ -2,21 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground: #37352f;
-  --background: #ffffff;
-  --border: #e9e9e7;
-}
-
 html,
 body {
-  color: var(--foreground);
-  background-color: var(--background);
-  font-family: 'Calibri', 'Calibri Light', 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', sans-serif;
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+  color: #fff;
+  background-color: #3b485b;
+  font-family: var(--font-hand), sans-serif;
 }

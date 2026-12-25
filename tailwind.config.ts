@@ -10,6 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
+        marker: ['var(--font-marker)', 'cursive'],
         dohyeon: ['"Do Hyeon"', 'sans-serif'],
         questrial: ['"Questrial"', 'sans-serif']
       },
