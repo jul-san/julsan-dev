@@ -42,6 +42,7 @@ export default function Wall() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const hero = useRef<HTMLElement>(null);
   const labels = useRef(new Map<SectionId, HTMLElement>());
+  const notes = useRef(new Map<SectionId, HTMLElement>());
   const panel = useRef<HTMLElement>(null);
   const scene = useRef<WallScene | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "unsupported">("loading");
@@ -66,7 +67,7 @@ export default function Wall() {
           font,
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           view: parseView(window.location.hash),
-          anchors: { hero: hero.current!, labels: labels.current },
+          anchors: { hero: hero.current!, labels: labels.current, notes: notes.current },
           onSelect: go,
           onHover: (hover) => setHovered(hover?.section),
         });
@@ -137,7 +138,7 @@ export default function Wall() {
       </header>
 
       <nav aria-label="Sections">
-        {[...SECTIONS, GALLERY].map(({ id, label }) => (
+        {[...SECTIONS, GALLERY].map(({ id, label, note }) => (
           <button
             key={id}
             ref={(el) => {
@@ -154,13 +155,32 @@ export default function Wall() {
             onFocus={() => scene.current?.setHover({ section: id })}
             onBlur={() => scene.current?.setHover(null)}
           >
-            {label}
+            <span className={styles.title} data-rise={!!note && section?.id === id}>
+              {label}
+            </span>
             <svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true">
               <path pathLength={1} d="M4 9 C50 2 90 14 130 7 S180 6 197 9" />
             </svg>
           </button>
         ))}
       </nav>
+
+      {[...SECTIONS, GALLERY].map(
+        ({ id, note }) =>
+          note && (
+            <p
+              key={id}
+              ref={(el) => {
+                if (el) notes.current.set(id, el);
+                return () => void notes.current.delete(id);
+              }}
+              className={styles.note}
+              data-hidden={section?.id !== id || !!item}
+            >
+              {note}
+            </p>
+          ),
+      )}
 
       {section && (
         <div className={styles.bar}>

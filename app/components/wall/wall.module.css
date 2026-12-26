@@ -32,7 +32,8 @@
 /* ---- Pinned to the wall. WallScene sets the transform; 100px is one wall unit. ---- */
 
 .hero,
-.label {
+.label,
+.note {
   position: absolute;
   top: 0;
   left: 0;
@@ -41,7 +42,8 @@
 }
 
 .hero[data-hidden="true"],
-.label[data-hidden="true"] {
+.label[data-hidden="true"],
+.note[data-hidden="true"] {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.35s ease, visibility 0s 0.35s;
@@ -129,6 +131,28 @@
   text-shadow: 0 2px 12px rgb(18 20 44 / 0.75);
 }
 
+.title {
+  display: block;
+  transition: translate 0.6s 0.3s ease-out;
+}
+
+/* Up by half a wall unit, to make room for the note. */
+.title[data-rise="true"] {
+  translate: 0 -50px;
+}
+
+.note {
+  font-size: 30px;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 2px 10px rgb(18 20 44 / 0.8);
+}
+
+.note[data-hidden="false"] {
+  transition: opacity 0.6s 0.9s ease, visibility 0s;
+}
+
 .label svg {
   position: absolute;
   left: 8%;
@@ -178,6 +202,9 @@
   .label {
     padding: 22px 24px;
     font-size: 66px;
+  }
+  .note {
+    font-size: 23px;
   }
 }
 

@@ -1,379 +1,455 @@
-export type Moment = { path: string; caption: string; date: string };
+/** `id` names the photo in links and in public/image/wall. The wall shows them in this order. */
+export type Moment = { id: string; path: string; caption: string; place: string };
 
 export const MOMENTS: Moment[] = [
   {
-    path: "/image/moments/aug-4-2025.jpg",
-    caption: "Midnight subway photoshoot.",
-    date: "August 4, 2025 - Manhattan, New York"
-  },
-  {
-    path: "/image/moments/aug-2-2025.jpg",
-    caption: "20th HEYTEA pit stop 🫩",
-    date: "August 2, 2025 - Queens, New York"
-  },
-  {
-    path: "/image/moments/jul-12-2025.jpg",
-    caption: "Williamsburg adventure with Unc 👵",
-    date: "July 12, 2025 - Brooklyn, New York"
-  },
-  {
-    path: "/image/moments/jul-11-2025.jpg",
-    caption: "Manhattanhenge Sunset 🌇",
-    date: "July 11, 2025 - Manhattan, New York"
-  },
-  {
-    path: "/image/moments/jun-22-2025.jpg",
-    caption: "Cow Photobomb 🐮💣",
-    date: "June 22, 2025 - Macau, China"
-  },
-  {
-    path: "/image/moments/jun-21-2025.jpg",
-    caption: "Ruins of Saint Paul's :o",
-    date: "June 21, 2025 - Macau, China"
-  },
-  {
-    path: "/image/moments/jun-20-2025.jpg",
-    caption: "Pondering... 🤔",
-    date: "June 20, 2025 - Hong Kong, China"
-  },
-  {
-    path: "/image/moments/jun-19-2025.jpg",
-    caption: "Hong Kong Skyline",
-    date: "June 19, 2025 - Hong Kong, China"
-  },
-  {
-    path: "/image/moments/jun-16-2025.jpg",
-    caption: "Caught offguard",
-    date: "June 16, 2025 - Taipei, Taiwan"
-  },
-  {
-    path: "/image/moments/jun-14-2025.jpg",
-    caption: "Peak of Elephant Mountain 🙌",
-    date: "June 14, 2025 - Taipei, Taiwan"
-  },
-  {
-    path: "/image/moments/jun-13-2025.jpg",
-    caption: "Post-1.4 Kilogram dinner",
-    date: "June 13, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/jun-7-2025.jpg",
-    caption: "1.4 Kilogram group dinner",
-    date: "June 7, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/jun-6-2025.jpg",
-    caption: "Final night of clubbing 🕺",
-    date: "June 6, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/jun-5-2025.jpg",
-    caption: "SNU Buddy Farewell Party 🎉",
-    date: "June 5, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/may-19-2025.jpg",
-    caption: "Early morning snorkeling 🤿",
-    date: "May 19, 2025 - Okinawa, Japan"
-  },
-  {
-    path: "/image/moments/may-15-2025.jpg",
-    caption: "When your roommate is the MC for SNU Festival 😮",
-    date: "May 15, 2025 - Seoul, South Korea"
-  },
-    {
-    path: "/image/moments/may-9-2025.jpg",
-    caption: "Many many lights...",
-    date: "May 9, 2025 - Tokyo, Japan"
-  },
-    {
-    path: "/image/moments/may-4-2025.jpg",
-    caption: "5-hour hike COMPLETE (we started at 4am)",
-    date: "May 4, 2025 - Jirisan National Park, South Korea"
-  },
-    {
-    path: "/image/moments/apr-27-2025.jpg",
-    caption: "Lotte World suits",
-    date: "April 27, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/apr-26-2025.jpg",
-    caption: "Chicken Jockey 🗣️🐓",
-    date: "April 26, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/apr-25-2025.jpg",
-    caption: "Meerkats 😼",
-    date: "April 25, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/apr-6-2025.jpg",
-    caption: "Group 6 👍✋",
-    date: "April 6, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/mar-28-2025.jpg",
-    caption: "Han River Sunset 🌅",
-    date: "March 28, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/mar-23-2025.jpg",
-    caption: "Pre-Food Festival 🍽️",
-    date: "March 23, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/mar-20-2025.jpg",
-    caption: "Losing at poker",
-    date: "March 20, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/mar-15-2025.jpg",
-    caption: "Gwanaksan Peak!",
-    date: "March 15, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/mar-5-2025.jpg",
-    caption: "Hanbok 💧",
-    date: "March 5, 2025 - Seoul, South Korea"
-  },
-  {
-    path: "/image/moments/feb-16-2025.jpg",
-    caption: "Lincoln Lab reunion",
-    date: "February 16, 2025 - St. Louis, Missouri"
-  },
-  {
-    path: "/image/moments/oct-13-2024.jpg",
-    caption: "Sleepy 😴",
-    date: "October 13, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/oct-12-2024.jpg",
-    caption: "SASE National Convention 2024!",
-    date: "October 12, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/oct-10-2024.jpg",
-    caption: "Pre-tag bench pic",
-    date: "October 10, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/aug-2-2024.jpg",
-    caption: "Farewell Boston 😢",
-    date: "August 2, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/aug-2-2024-2.jpg",
-    caption: "Chinatown Connoisseurs",
-    date: "August 2, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jul-28-2024.jpg",
-    caption: "Boda Borg finale",
-    date: "July 28, 2024 - Malden, Massachusetts"
-  },
-  {
-    path: "/image/moments/jul-27-2024.jpg",
-    caption: "Charles River Kayaking 🚣",
-    date: "July 27, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jul-22-2024.jpg",
-    caption: "\"Best Chinese restuarant in North America\"",
-    date: "July 22, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jul-15-2024.jpg",
-    caption: "We might have over ordered...",
-    date: "July 15, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jul-13-2024.jpg",
-    caption: "Cadillac Mountain sunset 🌅",
-    date: "July 13, 2024 - Bar Harbor, Maine"
-  },
-  {
-    path: "/image/moments/jul-13-2024-2.jpg",
-    caption: "Sand Beach 🏝️",
-    date: "July 13, 2024 - Bar Harbor, Maine"
-  },
-    {
-    path: "/image/moments/jul-6-2024.jpg",
-    caption: "Times Square, but with donut hats :o",
-    date: "July 6, 2024 - Manhattan, New York"
-  },
-  {
-    path: "/image/moments/jul-5-2024.jpg",
-    caption: "Rockefeller Center + banana pudding",
-    date: "July 5, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jul-4-2024.jpg",
-    caption: "Waited an hour in line for mid tacos",
-    date: "July 4, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jun-28-2024.jpg",
-    caption: "Back to the Future 🏎️",
-    date: "June 28, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jun-22-2024.jpg",
-    caption: "Grazie 🍝",
-    date: "June 22, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jun-21-2024-2.jpg",
-    caption: "Boston Shawarma 😼",
-    date: "June 21, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jun-21-2024-3.jpg",
-    caption: "Celtics Championship Parade 🍀",
-    date: "June 21, 2024 - Boston, Massachusetts"
-  },
-  {
-    path: "/image/moments/jun-19-2024.jpg",
-    caption: "Beach day ☀️",
-    date: "June 19, 2024 - Revere, Massachusetts"
-  },
-  {
-    path: "/image/moments/jun-10-2024.jpg",
-    caption: "First time rock climbing :o",
-    date: "June 10, 2024 - Watertown, Massachusetts"
-  },
-  {
-    path: "/image/moments/jun-9-2024.jpg",
-    caption: "Dragon Boat Festival 🚣‍♂️",
-    date: "June 9, 2024 - Cambridge, Massachusetts"
-  },
-  {
-    path: "/image/moments/jun-8-2024.jpg",
-    caption: "Totally didn't lose a mini golf bet...",
-    date: "June 8, 2024 - Westford, Massachusetts"
-  },
-  {
+    id: "mt-monadnock",
     path: "/image/moments/jun-1-2024.jpg",
     caption: "Mount Madonock Hike ⛰️",
-    date: "June 1, 2024 - Jaffrey, New Hampshire"
+    place: "Jaffrey, New Hampshire",
   },
   {
-    path: "/image/moments/apr-30-2024.jpg",
-    caption: "Goodbye KBBQ Dinner :(",
-    date: "April 30, 2024 - Tallahassee, Florida"
+    id: "williamsburg",
+    path: "/image/moments/jul-12-2025.jpg",
+    caption: "Williamsburg adventure with Unc 👵",
+    place: "Brooklyn, New York",
   },
   {
-    path: "/image/moments/apr-19-2024.jpg",
-    caption: "K-pop night? 😅",
-    date: "April 19, 2024 - Tallahassee, Florida"
+    id: "last-night-out",
+    path: "/image/moments/jun-6-2025.jpg",
+    caption: "Final night of clubbing 🕺",
+    place: "Seoul, South Korea",
   },
   {
-    path: "/image/moments/mar-23-2024.jpg",
-    caption: "Holi 🙌",
-    date: "March 23, 2024 - Tallahassee, Florida"
-  },
-  {
+    id: "pre-pie",
     path: "/image/moments/feb-28-2024.jpg",
     caption: "Before I threw a pie 🥧",
-    date: "February 28, 2024 - Tallahassee, Florida"
+    place: "Tallahassee, Florida",
   },
   {
-    path: "/image/moments/feb-25-2024.jpg",
-    caption: "My bigs 😆",
-    date: "February 25, 2024 - Tallahassee, Florida"
+    id: "cow-photobomb",
+    path: "/image/moments/jun-22-2025.jpg",
+    caption: "Cow Photobomb 🐮💣",
+    place: "Macau, China",
   },
   {
-    path: "/image/moments/feb-3-2024.jpg",
-    caption: "Cheffin' 🧑‍🍳",
-    date: "February 3, 2024 - Tallahassee, Florida"
+    id: "caught-off-guard",
+    path: "/image/moments/jun-16-2025.jpg",
+    caption: "Caught offguard",
+    place: "Taipei, Taiwan",
   },
   {
-    path: "/image/moments/jan-14-2024.jpg",
-    caption: "Kanye Bear 🧸",
-    date: "January 14, 2024 - Gainesville, Florida"
-  },
-  {
-    path: "/image/moments/jan-13-2024.jpg",
-    caption: "Pho Dinner :D",
-    date: "January 13, 2024 - Gainesville, Florida"
-  },
-  {
-    path: "/image/moments/dec-18-2023.jpg",
-    caption: "Bigs grad pics :')",
-    date: "December 18, 2023 - Tallahassee, Florida"
-  },
-  {
-    path: "/image/moments/oct-29-2023.jpg",
-    caption: "Halloween 🎃",
-    date: "October 29, 2023 - Tallahassee, Florida"
-  },
-  {
-    path: "/image/moments/oct-22-2023.jpg",
-    caption: "Showed up 30 minutes before they closed >:)",
-    date: "October 22, 2023 - Gainesville, Florida"
-  },
-  {
-    path: "/image/moments/oct-14-2023.jpg",
-    caption: "SASE 2023!",
-    date: "October 14, 2023 - Atlanta, Georgia"
-  },
-  {
-    path: "/image/moments/sep-24-2023.jpg",
-    caption: "SASE Bonding 👽",
-    date: "September 24, 2023 - Tallahassee, Florida"
-  },
-  {
-    path: "/image/moments/sep-30-2023.jpg",
-    caption: "Got pied in the face 🤒",
-    date: "September 30, 2023 - Tallahassee, Florida"
-  },
-  {
-    path: "/image/moments/apr-25-2023.jpg",
-    caption: "Ken's Fountain Throwing! 🍾",
-    date: "April 25, 2023 - Tallahassee, Florida"
-  },
-  {
-    path: "/image/moments/mar-12-2023.jpg",
-    caption: "Bing Chilling",
-    date: "March 12, 2023 - Greensboro, North Carolina"
-  },
-  {
-    path: "/image/moments/mar-5-2023.jpg",
-    caption: "🅱️ina & 🅱️ulian",
-    date: "March 5, 2023 - Tallahassee, Florida"
-  },
-  {
-    path: "/image/moments/dec-1-2022.jpg",
-    caption: "Board Gamin'",
-    date: "December 1, 2022 - Tallahassee, Florida"
-  },
-  {
-    path: "/image/moments/nov-19-2022.jpg",
-    caption: "He's definitely sober 🤩",
-    date: "November 19, 2022 - Tallahassee, Florida"
-  },
-  {
+    id: "the-fair",
     path: "/image/moments/nov-11-2022.jpg",
     caption: "North Florida Fair 🎡",
-    date: "November 11, 2022 - Tallahassee, Florida"
+    place: "Tallahassee, Florida",
   },
   {
-    path: "/image/moments/oct-9-2022.jpg",
-    caption: "First time at H Mart 🛒",
-    date: "October 9, 2022 - Atlanta, GA"
+    id: "sase-nationals",
+    path: "/image/moments/oct-12-2024.jpg",
+    caption: "SASE National Convention!",
+    place: "Boston, Massachusetts",
   },
   {
-    path: "/image/moments/oct-7-2022-2.jpg",
-    caption: "Centennial Olympic Park 🧩",
-    date: "October 7, 2022 - Atlanta, GA"
+    id: "midnight-subway",
+    path: "/image/moments/aug-4-2025.jpg",
+    caption: "Midnight subway photoshoot.",
+    place: "Manhattan, New York",
   },
   {
+    id: "first-convention",
     path: "/image/moments/oct-7-2022.jpg",
     caption: "First National Convention! 😆",
-    date: "October 7, 2022 - Atlanta, GA"
+    place: "Atlanta, GA",
   },
   {
+    id: "didnt-lose-a-bet",
+    path: "/image/moments/jun-8-2024.jpg",
+    caption: "Totally didn't lose a mini golf bet...",
+    place: "Westford, Massachusetts",
+  },
+  {
+    id: "lotte-world-suits",
+    path: "/image/moments/apr-27-2025.jpg",
+    caption: "Lotte World suits",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "back-to-the-future",
+    path: "/image/moments/jun-28-2024.jpg",
+    caption: "Back to the Future 🏎️",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "my-roommate-the-mc",
+    path: "/image/moments/may-15-2025.jpg",
+    caption: "When your roommate is the MC for SNU Festival 😮",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "connoisseurs",
+    path: "/image/moments/aug-2-2024-2.jpg",
+    caption: "Chinatown Connoisseurs",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "hanbok",
+    path: "/image/moments/mar-5-2025.jpg",
+    caption: "Hanbok 💧",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "k-pop-night",
+    path: "/image/moments/apr-19-2024.jpg",
+    caption: "K-pop night? 😅",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "sleepy",
+    path: "/image/moments/oct-13-2024.jpg",
+    caption: "Sleepy 😴",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "han-river",
+    path: "/image/moments/mar-28-2025.jpg",
+    caption: "Han River Sunset 🌅",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "best-in-n-america",
+    path: "/image/moments/jul-22-2024.jpg",
+    caption: "\"Best Chinese restuarant in North America\"",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "cheffin",
+    path: "/image/moments/feb-3-2024.jpg",
+    caption: "Cheffin' 🧑‍🍳",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "bina-bulian",
+    path: "/image/moments/mar-5-2023.jpg",
+    caption: "🅱️ina & 🅱️ulian",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "donut-hats",
+    path: "/image/moments/jul-6-2024.jpg",
+    caption: "Times Square, but with donut hats :o",
+    place: "Manhattan, New York",
+  },
+  {
+    id: "first-h-mart",
+    path: "/image/moments/oct-9-2022.jpg",
+    caption: "First time at H Mart 🛒",
+    place: "Atlanta, GA",
+  },
+  {
+    id: "so-many-lights",
+    path: "/image/moments/may-9-2025.jpg",
+    caption: "Many many lights...",
+    place: "Tokyo, Japan",
+  },
+  {
+    id: "gwanaksan",
+    path: "/image/moments/mar-15-2025.jpg",
+    caption: "Gwanaksan Peak!",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "got-pied",
+    path: "/image/moments/sep-30-2023.jpg",
+    caption: "Got pied in the face 🤒",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "heytea-20",
+    path: "/image/moments/aug-2-2025.jpg",
+    caption: "20th HEYTEA pit stop 🫩",
+    place: "Queens, New York",
+  },
+  {
+    id: "chicken-jockey",
+    path: "/image/moments/apr-26-2025.jpg",
+    caption: "Chicken Jockey 🗣️🐓",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "manhattanhenge",
+    path: "/image/moments/jul-11-2025.jpg",
+    caption: "Manhattanhenge Sunset 🌇",
+    place: "Manhattan, New York",
+  },
+  {
+    id: "1-4-kg-dinner",
+    path: "/image/moments/jun-7-2025.jpg",
+    caption: "1.4 Kilogram group dinner",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "board-gamin",
+    path: "/image/moments/dec-1-2022.jpg",
+    caption: "Board Gamin'",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "dragon-boats",
+    path: "/image/moments/jun-9-2024.jpg",
+    caption: "Dragon Boat Festival 🚣‍♂️",
+    place: "Cambridge, Massachusetts",
+  },
+  {
+    id: "ken-in-a-fountain",
+    path: "/image/moments/apr-25-2023.jpg",
+    caption: "Ken's Fountain Throwing! 🍾",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "losing-at-poker",
+    path: "/image/moments/mar-20-2025.jpg",
+    caption: "Losing at poker",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "hong-kong",
+    path: "/image/moments/jun-19-2025.jpg",
+    caption: "Hong Kong Skyline",
+    place: "Hong Kong, China",
+  },
+  {
+    id: "rockefeller",
+    path: "/image/moments/jul-5-2024.jpg",
+    caption: "Rockefeller Center + banana pudding",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "beach-day",
+    path: "/image/moments/jun-19-2024.jpg",
+    caption: "Beach day ☀️",
+    place: "Revere, Massachusetts",
+  },
+  {
+    id: "bing-chilling",
+    path: "/image/moments/mar-12-2023.jpg",
+    caption: "Bing Chilling",
+    place: "Greensboro, North Carolina",
+  },
+  {
+    id: "kanye-bear",
+    path: "/image/moments/jan-14-2024.jpg",
+    caption: "Kanye Bear 🧸",
+    place: "Gainesville, Florida",
+  },
+  {
+    id: "cadillac-mtn",
+    path: "/image/moments/jul-13-2024.jpg",
+    caption: "Cadillac Mountain sunset 🌅",
+    place: "Bar Harbor, Maine",
+  },
+  {
+    id: "sase",
+    path: "/image/moments/oct-14-2023.jpg",
+    caption: "SASE!",
+    place: "Atlanta, Georgia",
+  },
+  {
+    id: "boda-borg",
+    path: "/image/moments/jul-28-2024.jpg",
+    caption: "Boda Borg finale",
+    place: "Malden, Massachusetts",
+  },
+  {
+    id: "meerkats",
+    path: "/image/moments/apr-25-2025.jpg",
+    caption: "Meerkats 😼",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "charles-river",
+    path: "/image/moments/jul-27-2024.jpg",
+    caption: "Charles River Kayaking 🚣",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "sase-bonding",
+    path: "/image/moments/sep-24-2023.jpg",
+    caption: "SASE Bonding 👽",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "farewell-boston",
+    path: "/image/moments/aug-2-2024.jpg",
+    caption: "Farewell Boston 😢",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "my-bigs",
+    path: "/image/moments/feb-25-2024.jpg",
+    caption: "My bigs 😆",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "first-friends",
     path: "/image/moments/aug-27-2022.jpg",
     caption: "First Friends 🙂",
-    date: "August 27, 2022 - Tallahassee, Florida"
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "macau",
+    path: "/image/moments/jun-21-2025.jpg",
+    caption: "Ruins of Saint Paul's :o",
+    place: "Macau, China",
+  },
+  {
+    id: "photo-of-a-photo",
+    path: "/image/moments/mar-23-2025.jpg",
+    caption: "Pre-Food Festival 🍽️",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "lincoln-lab-reunion",
+    path: "/image/moments/feb-16-2025.jpg",
+    caption: "Lincoln Lab reunion",
+    place: "St. Louis, Missouri",
+  },
+  {
+    id: "pondering",
+    path: "/image/moments/jun-20-2025.jpg",
+    caption: "Pondering... 🤔",
+    place: "Hong Kong, China",
+  },
+  {
+    id: "we-started-at-4am",
+    path: "/image/moments/may-4-2025.jpg",
+    caption: "5-hour hike COMPLETE (we started at 4am)",
+    place: "Jirisan National Park, South Korea",
+  },
+  {
+    id: "pho-dinner",
+    path: "/image/moments/jan-13-2024.jpg",
+    caption: "Pho Dinner :D",
+    place: "Gainesville, Florida",
+  },
+  {
+    id: "grazie",
+    path: "/image/moments/jun-22-2024.jpg",
+    caption: "Grazie 🍝",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "grad-pics",
+    path: "/image/moments/dec-18-2023.jpg",
+    caption: "Bigs grad pics :')",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "mid-tacos",
+    path: "/image/moments/jul-4-2024.jpg",
+    caption: "Waited an hour in line for mid tacos",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "holi",
+    path: "/image/moments/mar-23-2024.jpg",
+    caption: "Holi 🙌",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "pre-tag",
+    path: "/image/moments/oct-10-2024.jpg",
+    caption: "Pre-tag bench pic",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "snorkeling",
+    path: "/image/moments/may-19-2025.jpg",
+    caption: "Early morning snorkeling 🤿",
+    place: "Okinawa, Japan",
+  },
+  {
+    id: "we-over-ordered",
+    path: "/image/moments/jul-15-2024.jpg",
+    caption: "We might have over ordered...",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "30-min-to-close",
+    path: "/image/moments/oct-22-2023.jpg",
+    caption: "Showed up 30 minutes before they closed >:)",
+    place: "Gainesville, Florida",
+  },
+  {
+    id: "shawarma",
+    path: "/image/moments/jun-21-2024-2.jpg",
+    caption: "Boston Shawarma 😼",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "group-6",
+    path: "/image/moments/apr-6-2025.jpg",
+    caption: "Group 6 👍✋",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "halloween",
+    path: "/image/moments/oct-29-2023.jpg",
+    caption: "Halloween 🎃",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "celtics-parade",
+    path: "/image/moments/jun-21-2024-3.jpg",
+    caption: "Celtics Championship Parade 🍀",
+    place: "Boston, Massachusetts",
+  },
+  {
+    id: "elephant-mtn",
+    path: "/image/moments/jun-14-2025.jpg",
+    caption: "Peak of Elephant Mountain 🙌",
+    place: "Taipei, Taiwan",
+  },
+  {
+    id: "definitely-sober",
+    path: "/image/moments/nov-19-2022.jpg",
+    caption: "He's definitely sober 🤩",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "first-climb",
+    path: "/image/moments/jun-10-2024.jpg",
+    caption: "First time rock climbing :o",
+    place: "Watertown, Massachusetts",
+  },
+  {
+    id: "snu-buddies",
+    path: "/image/moments/jun-5-2025.jpg",
+    caption: "SNU Buddy Farewell Party 🎉",
+    place: "Seoul, South Korea",
+  },
+  {
+    id: "goodbye-kbbq",
+    path: "/image/moments/apr-30-2024.jpg",
+    caption: "Goodbye KBBQ Dinner :(",
+    place: "Tallahassee, Florida",
+  },
+  {
+    id: "atlanta",
+    path: "/image/moments/oct-7-2022-2.jpg",
+    caption: "Centennial Olympic Park 🧩",
+    place: "Atlanta, GA",
+  },
+  {
+    id: "sand-beach",
+    path: "/image/moments/jul-13-2024-2.jpg",
+    caption: "Sand Beach 🏝️",
+    place: "Bar Harbor, Maine",
+  },
+  {
+    id: "post-1-4-kg",
+    path: "/image/moments/jun-13-2025.jpg",
+    caption: "Post-1.4 Kilogram dinner",
+    place: "Seoul, South Korea",
   },
 ];

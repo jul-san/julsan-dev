@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Format, SectionId } from "../../data/wall";
-import { buildLayout, FRAMES, type Box, type Orientation, type Placed, type WallLayout } from "./arrange";
+import { findSection, type Format, type SectionId } from "../../data/wall";
+import { buildLayout, FRAMES, type Box, type Cluster, type Orientation, type Placed, type WallLayout } from "./arrange";
 import {
   butterflyWing, drawPolaroid, glowDot, loadImage, plaster, sketchOutline, tapeStrip, windowLight,
 } from "./textures";
@@ -15,7 +15,7 @@ type Options = {
   /** What to show first, from the address bar. */
   view: View;
   /** Elements pinned to the wall. They move and grow with the camera. */
-  anchors: { hero: HTMLElement; labels: Map<SectionId, HTMLElement> };
+  anchors: { hero: HTMLElement; labels: Map<SectionId, HTMLElement>; notes: Map<SectionId, HTMLElement> };
   onSelect: (view: View) => void;
   onHover: (hover: Hover) => void;
 };
@@ -46,6 +46,8 @@ const LIFT = 1.5;
 const AMBIENT_CLARITY = 0.45;
 const SUN = 5.6;
 const SKY = 0.8;
+/** Room for the line under a label. Matches `data-rise` in wall.module.css. */
+const NOTE_HEIGHT = 0.5;
 /** One wall unit is this many CSS pixels in the pinned HTML, before scaling. */
 export const ANCHOR_PX = 100;
 
@@ -494,6 +496,12 @@ export class WallScene {
     return this.frameBox({ ...box, y: box.y + range / 2 - goal, h: shown }, 0, pad, 0, 0);
   }
 
+  /** Some labels rise to make room for a line underneath, once the camera is there. */
+  private boxWithNote({ id, box }: Cluster): Box {
+    const extra = findSection(id)?.note ? NOTE_HEIGHT : 0;
+    return { ...box, y: box.y + extra / 2, h: box.h + extra };
+  }
+
   private canScroll() {
     return this.view.section === "all-moments" && !this.view.item && this.scroll.range > 0;
   }
@@ -509,7 +517,7 @@ export class WallScene {
     const gallery = this.layout.clusters.find((c) => c.id === "all-moments")!;
     const placed = gallery.items.find((p) => p.item.id === id);
     if (!placed) return;
-    const { box } = gallery;
+    const box = this.boxWithNote(gallery);
     const shown = box.h - this.scroll.range;
     this.scroll.goal = THREE.MathUtils.clamp(box.y + box.h / 2 - placed.y - shown / 2, 0, this.scroll.range);
   }
@@ -527,15 +535,16 @@ export class WallScene {
         : { left: w * 0.06, right: Math.min(w * 0.46, 620), top: h * 0.12, bottom: h * 0.12 };
       this.to = this.frameBox({ x: card.placed.x, y: card.placed.y, w: cw * s, h: ch * s }, LIFT, pad, phone ? 0 : -0.1, 0.03);
     } else if (cluster) {
+      const box = this.boxWithNote(cluster);
       const pad = phone ? { left: 14, right: 14, top: 76, bottom: 40 } : { left: w * 0.08, right: w * 0.08, top: 76, bottom: 44 };
       // Leave room for the button at the bottom.
       if (cluster.id === "moments") pad.bottom = 104;
       if (cluster.id === "all-moments") {
         if (!phone) pad.left = pad.right = w * 0.04;
-        this.to = this.frameGallery(cluster.box, pad);
+        this.to = this.frameGallery(box, pad);
       } else {
         // Seen from a little toward the middle of the wall, so the photos have depth.
-        this.to = this.frameBox(cluster.box, 0, pad, phone ? 0 : THREE.MathUtils.clamp(-cluster.box.x * 0.035, -0.2, 0.2), 0);
+        this.to = this.frameBox(box, 0, pad, phone ? 0 : THREE.MathUtils.clamp(-cluster.box.x * 0.035, -0.2, 0.2), 0);
       }
     } else {
       this.to = this.frameBox(this.layout.home, 0, { left: 0, right: 0, top: 0, bottom: 0 }, 0, 0);
@@ -727,7 +736,7 @@ export class WallScene {
       const s = selected.placed.scale;
       goal.set(selected.placed.x + (w / 2 - 0.04) * s, selected.placed.y + (h / 2 - 0.22) * s, LIFT + 0.12);
     } else if (cluster) {
-      goal.set(cluster.label.x + (cluster.id === "all-moments" ? 1.9 : 1.35), cluster.label.y + 0.02, 0.2);
+      goal.set(cluster.label.x + (cluster.id === "all-moments" ? 1.9 : 1.35), cluster.label.y + 0.02 + (findSection(cluster.id)?.note ? NOTE_HEIGHT : 0), 0.2);
     } else goal.copy(home);
 
     const distance = group.position.distanceTo(goal);
@@ -750,11 +759,13 @@ export class WallScene {
   }
 
   private pinAnchors() {
-    const { hero, labels } = this.options.anchors;
+    const { hero, labels, notes } = this.options.anchors;
     this.pin(hero, 0, this.orientation === "landscape" ? 0.4 : -0.22);
     for (const cluster of this.layout.clusters) {
       const el = labels.get(cluster.id);
       if (el) this.pin(el, cluster.label.x, cluster.label.y);
+      const note = notes.get(cluster.id);
+      if (note) this.pin(note, cluster.label.x, cluster.label.y + 0.02);
     }
   }
 

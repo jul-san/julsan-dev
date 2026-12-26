@@ -28,9 +28,10 @@ const NAMED = {
 };
 
 // Every photo listed in app/data/moments.ts is on the wall.
-const MOMENTS = [...(await readFile("app/data/moments.ts", "utf8")).matchAll(/image\/moments\/([\w-]+)\.jpg/g)].map((m) => m[1]);
+const list = await readFile("app/data/moments.ts", "utf8");
+const MOMENTS = [...list.matchAll(/id: "([\w-]+)",\s*path: "\/image\/([^"]+)"/g)].map(([, id, path]) => [id, path]);
 
-const sources = { ...NAMED, ...Object.fromEntries(MOMENTS.map((m) => [m, `moments/${m}.jpg`])) };
+const sources = { ...NAMED, ...Object.fromEntries(MOMENTS) };
 
 await mkdir(`${OUT}/sm`, { recursive: true });
 await mkdir(`${OUT}/lg`, { recursive: true });
