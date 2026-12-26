@@ -14,6 +14,7 @@ const NAMED = {
   "northrop-grumman": "resume/ng-logo.jpg",
   fsu: "resume/fsu-logo-seal.jpg",
   snu: "resume/snu-logo.jpg",
+  hackprinceton: "projects/play-it-first.png",
   rusteric: "projects/rusteric-banner.png",
   "expense-insight": "projects/expense-insight-banner.png",
   "chess-cli": "projects/chesscli-banner.png",

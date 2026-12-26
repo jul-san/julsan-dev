@@ -25,7 +25,13 @@ export type Section = { id: SectionId; label: string; items: Polaroid[] };
 
 export const PROFILE = {
   name: "Julian Sanchez",
-  subtitles: ["computer science student", "photographer", "pickleballer", "hiker"],
+  subtitles: [
+    "software engineer",
+    "professional dumpling eater",
+    "mediocre pickleballer",
+    "out-of-breath hiker",
+    "golden hour chaser",
+  ],
 };
 
 const BLUE = "#23408f";
@@ -122,7 +128,7 @@ export const SECTIONS: Section[] = [
       {
         id: "snu",
         format: "square",
-        caption: "Seoul, 2025",
+        caption: "Seoul Nat'l",
         title: "Seoul National University",
         subtitle: "Exchange semester, Spring 2025",
         body: ["A semester of Computer Science and Engineering in Seoul, South Korea."],
@@ -136,6 +142,18 @@ export const SECTIONS: Section[] = [
     id: "projects",
     label: "Projects",
     items: [
+      {
+        id: "hackprinceton",
+        format: "banner",
+        caption: "HackPrinceton",
+        title: "Play It First",
+        subtitle: "HackPrinceton Fall '26, winner of Capital One's Best Usage of Nessie",
+        body: [
+          "Turns real commercial spaces into multiplayer 3D businesses, so founders can run a café with friends and AI before risking their savings on one.",
+          "Built with three teammates using React Three Fiber, WebSockets and LangChain.",
+        ],
+        link: { label: "See it on Devpost", href: "https://devpost.com/software/hackprinceton26" },
+      },
       {
         id: "rusteric",
         format: "banner",

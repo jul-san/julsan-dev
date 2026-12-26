@@ -48,7 +48,7 @@
 }
 
 .hero {
-  width: 840px;
+  width: 880px;
   text-align: center;
   pointer-events: none;
   /* Where the name sits until the 3D scene takes over. */
@@ -58,8 +58,10 @@
 .name {
   margin: 0;
   font-family: var(--font-marker), cursive;
-  font-size: 150px;
+  font-size: 140px;
   font-weight: 400;
+  text-transform: uppercase;
+  white-space: nowrap;
   line-height: 0.9;
   text-shadow: 0 3px 16px rgb(18 20 44 / 0.55);
 }
@@ -154,19 +156,19 @@
 
 @media (max-aspect-ratio: 95/100) {
   .name {
-    font-size: 158px;
+    font-size: 147px;
   }
   .hero {
     width: 880px;
     transform: translate(50vw, 50vh) translate(-50%, -50%) scale(0.42);
   }
   .subtitle {
-    max-width: 700px;
     margin: 0 auto;
-    font-size: 54px;
+    font-size: 43px;
   }
   .links {
     gap: 14px;
+    margin-top: 0;
   }
   .links a {
     width: 112px;
@@ -347,6 +349,7 @@
 }
 
 .list .name {
+  white-space: normal;
   font-size: clamp(56px, 10vw, 110px);
 }
 

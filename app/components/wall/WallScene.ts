@@ -420,7 +420,7 @@ export class WallScene {
         card.group.scale.setScalar(placed.scale);
       });
       this.hangLights();
-      this.butterfly.home.set(orientation === "landscape" ? 3.75 : 3.7, orientation === "landscape" ? 1.4 : 1.75, 0.12);
+      this.butterfly.home.set(orientation === "landscape" ? 4.05 : 3.75, orientation === "landscape" ? 1.85 : 2.05, 0.12);
       this.butterfly.group.position.copy(this.butterfly.home);
       this.renderer.shadowMap.needsUpdate = true;
     }
@@ -635,7 +635,7 @@ export class WallScene {
 
   private pinAnchors() {
     const { hero, labels } = this.options.anchors;
-    this.pin(hero, 0, 0);
+    this.pin(hero, 0, this.orientation === "landscape" ? 0.4 : -0.22);
     for (const cluster of this.layout.clusters) {
       const el = labels.get(cluster.id);
       if (el) this.pin(el, cluster.label.x, cluster.label.y);
