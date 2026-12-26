@@ -24,7 +24,7 @@ const NAMED = {
   photography: "taiwan.jpg",
   hiking: "hiking-headshot.jpg",
   food: "about/korean-bbq.jpg",
-  games: "blog/video-games/ow.jpeg",
+  games: "about/poker.jpg",
 };
 
 // Every photo listed in app/data/moments.ts is on the wall.
