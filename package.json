@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "wall:images": "node scripts/build-wall-images.mjs"
   },
   "dependencies": {
     "@preline/carousel": "^2.1.0",
@@ -18,12 +19,14 @@
     "preline": "^2.1.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "react-icons": "^5.4.0"
+    "react-icons": "^5.4.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "19.2.8",
     "@types/react-dom": "19.2.3",
+    "@types/three": "^0.188.0",
     "eslint": "^9.39.2",
     "eslint-config-next": "16.1.3",
     "postcss": "^8",
@@ -33,5 +36,8 @@
   "overrides": {
     "@types/react": "19.2.8",
     "@types/react-dom": "19.2.3"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }
