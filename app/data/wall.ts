@@ -10,6 +10,8 @@ export type Polaroid = {
   format: Format;
   /** Handwritten on the frame. Keep it short. */
   caption: string;
+  /** A smaller second line under the caption. */
+  detail?: string;
   title: string;
   subtitle?: string;
   body?: string[];
@@ -133,6 +135,88 @@ const moment = (id: string) => ALL_MOMENTS.find((m) => m.id === id)!;
 
 export const SECTIONS: Section[] = [
   {
+    id: "about",
+    label: "About me",
+    items: [
+      {
+        id: "me",
+        format: "mini",
+        caption: "me!",
+        title: "Hi, I'm Julian!",
+        body: [
+          "I'm an undergraduate at Florida State studying computer science. Lately I'm into aerospace, defense and robotics, though I'm always open to exploring new industries.",
+          "I mostly work in backend with compiled languages like C++, Java and Rust, and I especially enjoy building tools that support engineers across many disciplines.",
+        ],
+        link: { label: "Read my resume", href: "/JulianSanchezResume.pdf" },
+        ink: RED,
+      },
+      {
+        id: "photography",
+        format: "wide",
+        caption: "camera in hand",
+        title: "Photography",
+        body: ["I love landscape photography, and I shoot on a Sony A6400."],
+        focus: [0.6, 0.5],
+      },
+      {
+        id: "hiking",
+        format: "square",
+        caption: "hiking",
+        title: "Hiking and solo travel",
+        body: ["I've summited Jirisan (지리산), mainland South Korea's tallest mountain, and traveled solo to Thailand."],
+        ink: BLUE,
+      },
+      {
+        id: "food",
+        format: "square",
+        caption: "always hungry",
+        title: "Finding the best food",
+        body: ["I've eaten at every restaurant in Boston's Chinatown (seriously!) and I'm always hunting for something new."],
+        link: { label: "See my takes on Beli", href: "https://beliapp.co/app/julianwsanchez" },
+      },
+      {
+        id: "games",
+        format: "square",
+        caption: "one more round",
+        title: "Video games",
+        body: [
+          "Top 500 globally in Overwatch, and Rank 1 as both Killer and Survivor in Dead by Daylight. Both are about as useful as they sound.",
+          "I also like Fallout 4, Minecraft, Stardew Valley and Rainbow Six Siege.",
+        ],
+        focus: [0.5, 0.5],
+        ink: RED,
+      },
+    ],
+  },
+  {
+    id: "education",
+    label: "Education",
+    items: [
+      {
+        id: "fsu",
+        format: "square",
+        caption: "Florida State",
+        title: "Florida State University",
+        subtitle: "B.S. in Computer Science, expected May 2027",
+        body: ["Go 'Noles! Bright Futures Scholar, and two-time second place at the FSU ACM Programming Contest."],
+        link: { label: "fsu.edu", href: "https://www.fsu.edu/" },
+        tint: "#efdfc4",
+        ink: RED,
+      },
+      {
+        id: "snu",
+        format: "square",
+        caption: "Seoul Nat'l",
+        title: "Seoul National University",
+        subtitle: "Exchange semester, Spring 2025",
+        body: ["A semester of Computer Science and Engineering in Seoul, South Korea."],
+        link: { label: "snu.ac.kr", href: "https://www.snu.ac.kr/" },
+        tint: "#d3deee",
+        ink: BLUE,
+      },
+    ],
+  },
+  {
     id: "experience",
     label: "Experience",
     items: [
@@ -200,48 +284,36 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "education",
-    label: "Education",
-    items: [
-      {
-        id: "fsu",
-        format: "square",
-        caption: "Florida State",
-        title: "Florida State University",
-        subtitle: "B.S. in Computer Science, expected May 2027",
-        body: ["Go 'Noles! Bright Futures Scholar, and two-time second place at the FSU ACM Programming Contest."],
-        link: { label: "fsu.edu", href: "https://www.fsu.edu/" },
-        tint: "#efdfc4",
-        ink: RED,
-      },
-      {
-        id: "snu",
-        format: "square",
-        caption: "Seoul Nat'l",
-        title: "Seoul National University",
-        subtitle: "Exchange semester, Spring 2025",
-        body: ["A semester of Computer Science and Engineering in Seoul, South Korea."],
-        link: { label: "snu.ac.kr", href: "https://www.snu.ac.kr/" },
-        tint: "#d3deee",
-        ink: BLUE,
-      },
-    ],
-  },
-  {
     id: "projects",
     label: "Projects",
     items: [
       {
-        id: "hackprinceton",
+        id: "play-it-first",
         format: "banner",
-        caption: "HackPrinceton",
+        caption: "Play It First",
+        detail: "First place at HackPrinceton Fall '26, Capital One track",
         title: "Play It First",
-        subtitle: "HackPrinceton Fall '26, winner of Capital One's Best Usage of Nessie",
+        subtitle: "First place at HackPrinceton Fall '26, Capital One track",
+        focus: [0.5, 0.9],
         body: [
           "Turns real commercial spaces into multiplayer 3D businesses, so founders can run a café with friends and AI before risking their savings on one.",
           "Built with three teammates using React Three Fiber, WebSockets and LangChain.",
         ],
         link: { label: "See it on Devpost", href: "https://devpost.com/software/hackprinceton26" },
+      },
+      {
+        id: "knight-daddy",
+        format: "banner",
+        caption: "Knight Daddy",
+        title: "Knight Daddy",
+        subtitle: "Hack Knight Fall 2026",
+        body: [
+          "A web and iPhone app that warns you when the news turns on a stock you follow. It tags each headline as bullish, bearish or neutral, and never tells you to buy or sell.",
+          "Built with two teammates. We fine-tuned our own language model for it, which got 91.9% of 2,388 test headlines right, about 3 points better than FinBERT trained on the same data.",
+        ],
+        link: { label: "See it on Devpost", href: "https://devpost.com/software/knight-daddy" },
+        focus: [0.5, 0.07],
+        ink: BLUE,
       },
       {
         id: "rusteric",
@@ -252,14 +324,6 @@ export const SECTIONS: Section[] = [
         body: ["A linear algebra library with core operations, decompositions, linear solvers and parallel matrix multiplication."],
         link: { label: "See it on GitHub", href: "https://github.com/jul-san/rusteric" },
         ink: RED,
-      },
-      {
-        id: "expense-insight",
-        format: "banner",
-        caption: "Expense Insight",
-        title: "Expense Insight",
-        body: ["Upload Truist bank statements to track spending and account balance over time."],
-        link: { label: "See it on GitHub", href: "https://github.com/jul-san/expense-insight" },
       },
       {
         id: "chess-cli",
@@ -278,60 +342,6 @@ export const SECTIONS: Section[] = [
         body: ["Track and visualize Starlink satellites on a 3D globe."],
         link: { label: "See it on GitHub", href: "https://github.com/jul-san/starlink-observer" },
         ink: BLUE,
-      },
-    ],
-  },
-  {
-    id: "about",
-    label: "About me",
-    items: [
-      {
-        id: "me",
-        format: "mini",
-        caption: "me!",
-        title: "Hi, I'm Julian!",
-        body: [
-          "I'm an undergraduate at Florida State studying computer science. Lately I'm into aerospace, defense and robotics, though I'm always open to exploring new industries.",
-          "I mostly work in backend with compiled languages like C++, Java and Rust, and I especially enjoy building tools that support engineers across many disciplines.",
-        ],
-        link: { label: "Read my resume", href: "/JulianSanchezResume.pdf" },
-        ink: RED,
-      },
-      {
-        id: "photography",
-        format: "wide",
-        caption: "camera in hand",
-        title: "Photography",
-        body: ["I love landscape photography, and I shoot on a Sony A6400."],
-        focus: [0.6, 0.5],
-      },
-      {
-        id: "hiking",
-        format: "square",
-        caption: "hiking",
-        title: "Hiking and solo travel",
-        body: ["I've summited Jirisan (지리산), mainland South Korea's tallest mountain, and traveled solo to Thailand."],
-        ink: BLUE,
-      },
-      {
-        id: "food",
-        format: "square",
-        caption: "always hungry",
-        title: "Finding the best food",
-        body: ["I've eaten at every restaurant in Boston's Chinatown (seriously!) and I'm always hunting for something new."],
-        link: { label: "See my takes on Beli", href: "https://beliapp.co/app/julianwsanchez" },
-      },
-      {
-        id: "games",
-        format: "square",
-        caption: "one more round",
-        title: "Video games",
-        body: [
-          "Top 500 globally in Overwatch, and Rank 1 as both Killer and Survivor in Dead by Daylight. Both are about as useful as they sound.",
-          "I also like Fallout 4, Minecraft, Stardew Valley and Rainbow Six Siege.",
-        ],
-        focus: [0.5, 0.5],
-        ink: RED,
       },
     ],
   },

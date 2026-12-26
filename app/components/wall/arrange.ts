@@ -21,10 +21,10 @@ const SPECS: Record<Orientation, { home: Box; sections: Record<SectionId, Spec> 
   landscape: {
     home: { x: 0, y: 0, w: 19.2, h: 11.2 },
     sections: {
-      experience: { x: -6.55, y: 2.55, scale: 1.55, rows: [3, 2], gapY: 1.12 },
+      about: { x: -6.9, y: 2.75, scale: 1.4, rows: [2, 3], gapY: 1.14 },
       education: { x: 0, y: 3.5, scale: 1.5, rows: [2], gapY: 1.2 },
-      projects: { x: 6.75, y: 2.5, scale: 1.36, rows: [2, 2, 1], gapY: 0.99 },
-      about: { x: -6.6, y: -2.95, scale: 1.42, rows: [2, 3], gapY: 1.14 },
+      experience: { x: 6.55, y: 2.55, scale: 1.55, rows: [3, 2], gapY: 1.12 },
+      projects: { x: -6.6, y: -3.15, scale: 1.26, rows: [2, 2, 1], gapY: 0.99 },
       moments: { x: 3.45, y: -3.4, scale: 1.05, rows: [9, 8, 7], gapY: 1.17, labelX: 5.2 },
       "all-moments": { x: 23, y: -0.3, scale: 1, rows: 6, gapY: 1.12, mess: 1.7 },
     },
@@ -32,10 +32,10 @@ const SPECS: Record<Orientation, { home: Box; sections: Record<SectionId, Spec> 
   portrait: {
     home: { x: 0, y: 0, w: 9.4, h: 19.6 },
     sections: {
-      experience: { x: -2.3, y: 5.5, scale: 1.75, rows: [2, 2, 1], gapY: 1.14 },
+      about: { x: -2.3, y: 5.5, scale: 1.68, rows: [2, 2, 1], gapY: 1.16 },
       education: { x: 2.35, y: 7.4, scale: 1.75, rows: [2], gapY: 1.2 },
-      projects: { x: 2.35, y: 3.85, scale: 1.2, rows: [2, 2, 1], gapY: 0.99 },
-      about: { x: -2.3, y: -6, scale: 1.55, rows: [2, 2, 1], gapY: 1.16 },
+      experience: { x: 2.35, y: 3.75, scale: 1.28, rows: [3, 2], gapY: 1.12 },
+      projects: { x: -2.3, y: -5.7, scale: 1.42, rows: [2, 2, 1], gapY: 0.99 },
       moments: { x: 2.3, y: -6.35, scale: 0.92, rows: [4, 4, 4, 4, 4, 4], gapY: 1.16 },
       "all-moments": { x: 14, y: -2.1, scale: 1, rows: 19, gapY: 1.12, mess: 1.5 },
     },

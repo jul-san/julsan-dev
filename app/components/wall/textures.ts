@@ -69,7 +69,7 @@ export function drawPolaroid(item: Polaroid, img: HTMLImageElement | null, font:
   ctx.strokeRect(px, py, pw, ph);
 
   const space = h * scale - py - ph;
-  let size = space * 0.82;
+  let size = space * (item.detail ? 0.5 : 0.82);
   ctx.font = `${size}px ${font}`;
   const width = ctx.measureText(item.caption).width;
   if (width > pw * 0.96) size *= (pw * 0.96) / width;
@@ -77,7 +77,7 @@ export function drawPolaroid(item: Polaroid, img: HTMLImageElement | null, font:
   ctx.fillStyle = item.ink ?? "#1f1d24";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.translate((w * scale) / 2, py + ph + space * 0.5);
+  ctx.translate((w * scale) / 2, py + ph + space * (item.detail ? 0.31 : 0.5));
   ctx.rotate(-0.018);
   ctx.fillText(item.caption, 0, 0);
   // Thicken the strokes, so it reads as a marker from across the wall.
@@ -85,6 +85,13 @@ export function drawPolaroid(item: Polaroid, img: HTMLImageElement | null, font:
   ctx.lineWidth = scale * 0.007;
   ctx.lineJoin = "round";
   ctx.strokeText(item.caption, 0, 0);
+  if (item.detail) {
+    size = space * 0.3;
+    ctx.font = `${size}px ${font}`;
+    size *= Math.min(1, (pw * 0.96) / ctx.measureText(item.detail).width);
+    ctx.font = `${size}px ${font}`;
+    ctx.fillText(item.detail, 0, space * 0.47);
+  }
 
   const texture = toTexture(el);
   texture.anisotropy = 8;
