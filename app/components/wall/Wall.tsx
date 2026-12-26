@@ -43,7 +43,7 @@ export default function Wall() {
   const hero = useRef<HTMLElement>(null);
   const labels = useRef(new Map<SectionId, HTMLElement>());
   const notes = useRef(new Map<SectionId, HTMLElement>());
-  const panel = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const scene = useRef<WallScene | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "unsupported">("loading");
   const [hovered, setHovered] = useState<SectionId>();
@@ -56,6 +56,9 @@ export default function Wall() {
 
   useEffect(() => {
     let cancelled = false;
+    // X's in-app browser floats its own buttons over the bottom of the page.
+    const covered = /Twitter/i.test(navigator.userAgent) ? 52 : 0;
+    root.current!.style.setProperty("--covered", `${covered}px`);
     async function start() {
       const font = getComputedStyle(root.current!).getPropertyValue("--font-marker") || "cursive";
       // Captions are painted into the photos, so the font has to be ready first.
@@ -66,6 +69,7 @@ export default function Wall() {
           canvas: canvas.current!,
           font,
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          covered,
           view: parseView(window.location.hash),
           anchors: { hero: hero.current!, labels: labels.current, notes: notes.current },
           onSelect: go,
@@ -214,15 +218,17 @@ export default function Wall() {
       )}
 
       {section && item && (
-        <aside key={item.id} ref={panel} tabIndex={-1} className={styles.panel} aria-label={item.title}>
-          <h2>{item.title}</h2>
-          {item.subtitle && <p className={styles.when}>{item.subtitle}</p>}
-          {item.body?.map((text) => <p key={text}>{text}</p>)}
-          {item.link && (
-            <a href={item.link.href} target="_blank" rel="noopener noreferrer">
-              {item.link.label}
-            </a>
-          )}
+        <aside key={item.id} className={styles.panel} aria-label={item.title}>
+          <div ref={panel} tabIndex={-1} className={styles.text}>
+            <h2>{item.title}</h2>
+            {item.subtitle && <p className={styles.when}>{item.subtitle}</p>}
+            {item.body?.map((text) => <p key={text}>{text}</p>)}
+            {item.link && (
+              <a href={item.link.href} target="_blank" rel="noopener noreferrer">
+                {item.link.label}
+              </a>
+            )}
+          </div>
           <div className={styles.pager}>
             <button onClick={() => step(-1)} aria-label="Previous Polaroid">←</button>
             <span>

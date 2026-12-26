@@ -12,6 +12,8 @@ type Options = {
   canvas: HTMLCanvasElement;
   font: string;
   reducedMotion: boolean;
+  /** Pixels at the bottom of the page that the browser draws its own buttons over. */
+  covered: number;
   /** What to show first, from the address bar. */
   view: View;
   /** Elements pinned to the wall. They move and grow with the camera. */
@@ -539,6 +541,7 @@ export class WallScene {
       const pad = phone ? { left: 14, right: 14, top: 76, bottom: 40 } : { left: w * 0.08, right: w * 0.08, top: 76, bottom: 44 };
       // Leave room for the button at the bottom.
       if (cluster.id === "moments") pad.bottom = 104;
+      pad.bottom += this.options.covered;
       if (cluster.id === "all-moments") {
         if (!phone) pad.left = pad.right = w * 0.04;
         this.to = this.frameGallery(box, pad);

@@ -5,6 +5,8 @@
   background: #2b3444;
   color: #fff;
   font-family: var(--font-hand), sans-serif;
+  /* Height of any browser buttons over the bottom of the page. Set in Wall.tsx. */
+  --covered: 0px;
 }
 
 .canvas {
@@ -236,7 +238,7 @@
 /* A strip of masking tape with a note on it. */
 .more {
   position: absolute;
-  bottom: max(26px, env(safe-area-inset-bottom));
+  bottom: calc(max(26px, env(safe-area-inset-bottom)) + var(--covered));
   left: 50%;
   min-height: 56px;
   padding: 8px 34px 10px;
@@ -280,22 +282,30 @@
   top: 50%;
   right: clamp(24px, 7vw, 130px);
   width: min(400px, 38vw);
+  display: flex;
+  flex-direction: column;
   max-height: 80vh;
-  overflow-y: auto;
-  padding: var(--line) 28px 16px 58px;
+  padding: var(--line) 0 16px;
   color: #26242e;
   font-size: 21px;
   line-height: var(--line);
   background:
     linear-gradient(90deg, transparent 43px, rgb(205 82 82 / 0.45) 43px 44.5px, transparent 44.5px),
-    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgb(74 110 160 / 0.2) calc(var(--line) - 1px) var(--line)) local,
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgb(74 110 160 / 0.2) calc(var(--line) - 1px) var(--line)),
     #f8f3e6;
   box-shadow: 0 2px 4px rgb(10 10 26 / 0.3), 0 22px 50px rgb(10 10 26 / 0.45);
   transform: translateY(-50%) rotate(1.2deg);
   animation: place 0.55s 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 
-.panel:focus {
+/* Only the text scrolls, so the arrows below it can never cover it. */
+.text {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 28px 0 58px;
+}
+
+.text:focus {
   outline: none;
 }
 
@@ -328,7 +338,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 14px 0 0 -12px;
+  flex: none;
+  margin: 14px 28px 0 46px;
   color: #6a5a55;
 }
 
@@ -354,12 +365,12 @@
     --line: 26px;
     top: auto;
     right: 12px;
-    bottom: 12px;
+    bottom: calc(12px + var(--covered));
     left: 12px;
     width: auto;
-    max-height: 45vh;
-    max-height: 45dvh;
-    padding: 20px 18px 6px 52px;
+    max-height: calc(45vh - var(--covered));
+    max-height: calc(45dvh - var(--covered));
+    padding: 20px 0 6px;
     font-size: 19px;
     transform: rotate(-0.5deg);
   }
@@ -369,13 +380,11 @@
   .panel p {
     margin-bottom: 12px;
   }
-  /* Stays in view when the text is long enough to scroll. */
+  .text {
+    padding: 0 18px 0 52px;
+  }
   .pager {
-    position: sticky;
-    bottom: -6px;
-    margin-top: 4px;
-    padding-bottom: 6px;
-    background: #faf6ea;
+    margin: 4px 18px 0 40px;
   }
   @keyframes place {
     from {
