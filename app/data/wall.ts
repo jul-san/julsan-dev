@@ -35,10 +35,10 @@ export const PROFILE = {
   name: "Julian Sanchez",
   subtitles: [
     "software engineer",
-    "professional dumpling eater",
+    "food connoisseur",
+    "broke traveler",
+    "amateur photographer",
     "mediocre pickleballer",
-    "out-of-breath hiker",
-    "golden hour chaser",
   ],
 };
 
