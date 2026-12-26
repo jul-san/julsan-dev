@@ -17,13 +17,12 @@ function toTexture(el: HTMLCanvasElement, color = true) {
   return texture;
 }
 
-export function loadImage(src: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`Could not load ${src}`));
-    img.src = src;
-  });
+export async function loadImage(src: string) {
+  const img = new Image();
+  img.src = src;
+  // Decoding ahead of time keeps it off the main thread.
+  await img.decode();
+  return img;
 }
 
 /** The whole front of a Polaroid: paper frame, photo and handwritten caption. */

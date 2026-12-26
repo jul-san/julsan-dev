@@ -44,6 +44,8 @@ const MIN_PX_PER_UNIT = 72;
 const LIFT = 1.5;
 /** How much of a photo's own color shows through the room's light, from 0 to 1. */
 const AMBIENT_CLARITY = 0.45;
+const SUN = 5.6;
+const SKY = 0.8;
 /** One wall unit is this many CSS pixels in the pinned HTML, before scaling. */
 export const ANCHOR_PX = 100;
 
@@ -87,6 +89,9 @@ export class WallScene {
   private pace = { frames: 0, seconds: 0 };
   private sharpness = 1;
   private loaded = new Set<string>();
+  /** Work that would make the picture stutter if it all ran at once. A little is done each frame. */
+  private jobs: (() => void)[] = [];
+  private soft!: THREE.DirectionalLight;
   private disposed = false;
   private resizer: ResizeObserver;
   private scratch = new THREE.Vector3();
@@ -128,6 +133,8 @@ export class WallScene {
     canvas.addEventListener("pointerup", this.onPointerUp);
     canvas.addEventListener("wheel", this.onWheel, { passive: true });
     canvas.addEventListener("pointerleave", this.onPointerLeave);
+    // Prepare the photos that are off screen too, so panning to them does not stall.
+    this.renderer.compile(this.scene, this.camera);
     this.renderer.setAnimationLoop(this.frame);
     void this.loadPhotos();
   }
@@ -189,16 +196,17 @@ export class WallScene {
 
     this.scene.add(new THREE.HemisphereLight("#a9c8ea", "#7f86a8", 1.55));
 
-    const soft = new THREE.DirectionalLight("#dbe6f5", 0.8);
+    const soft = new THREE.DirectionalLight("#dbe6f5", SKY);
     soft.position.set(-5, 9, 12);
     soft.castShadow = true;
     soft.shadow.mapSize.set(2048, 2048);
     Object.assign(soft.shadow.camera, { left: -13, right: 13, top: 13, bottom: -15, near: 1, far: 38 });
     soft.shadow.radius = 5;
     soft.shadow.normalBias = 0.02;
+    this.soft = soft;
     this.rig.add(soft, soft.target);
 
-    this.key = new THREE.SpotLight("#ffc77e", 5.6, 0, 0.5, 0.35, 0);
+    this.key = new THREE.SpotLight("#ffc77e", SUN, 0, 0.5, 0.35, 0);
     this.key.position.set(-15, 10, 19);
     this.key.target.position.set(0.5, -0.4, 0);
     this.key.map = windowLight();
@@ -387,8 +395,13 @@ export class WallScene {
         try {
           const img = await loadImage(`/image/wall/sm/${card.placed.item.id}.webp`);
           if (this.disposed) return;
-          card.small = drawPolaroid(card.placed.item, img, this.options.font, detail);
-          if (!card.large) this.setMap(card, card.small);
+          const target = card;
+          this.jobs.push(() => {
+            target.small = drawPolaroid(target.placed.item, img, this.options.font, detail);
+            // Sent to the graphics card now, not in the middle of a camera move.
+            this.renderer.initTexture(target.small);
+            if (!target.large) this.setMap(target, target.small);
+          });
         } catch {
           // The caption still shows on an undeveloped photo.
         }
@@ -598,7 +611,8 @@ export class WallScene {
     this.time += dt;
     const still = this.options.reducedMotion;
 
-    this.keepSmooth(elapsed);
+    if (this.jobs.length) this.runJobs(elapsed);
+    else this.keepSmooth(elapsed);
     // Camera moves take the same time on slow devices, just with fewer frames.
     this.moveCamera(dt, Math.min(elapsed, 0.25), still);
     this.moveCards(dt, still);
@@ -608,8 +622,7 @@ export class WallScene {
     shade.opacity = still ? (this.view.item ? 0.62 : 0) : damp(shade.opacity, this.view.item ? 0.62 : 0, 5, dt);
     this.shade.visible = shade.opacity > 0.01;
     if (!still) {
-      // A cloud passing, and dust drifting through the light.
-      this.key.intensity = 5.6 + Math.sin(this.time * 0.35) * 0.3;
+      // Bulbs glowing, and dust drifting through the light.
       if (this.bulbs) this.bulbs.material.size = 0.62 + Math.sin(this.time * 1.7) * 0.03;
       const p = this.dust.geometry.attributes.position;
       for (let i = 0; i < p.count; i++) {
@@ -623,6 +636,13 @@ export class WallScene {
     this.renderer.render(this.scene, this.camera);
     this.pinAnchors();
   };
+
+  private runJobs(elapsed: number) {
+    const start = performance.now();
+    do this.jobs.shift()?.();
+    // Slow devices draw few frames, so they get more done in each.
+    while (this.jobs.length && performance.now() - start < Math.max(3, elapsed * 200));
+  }
 
   /** Lowers the resolution a step at a time on devices that can't keep up. */
   private keepSmooth(elapsed: number) {
@@ -660,13 +680,17 @@ export class WallScene {
     }
     this.camera.lookAt(this.now.look);
 
-    // The window light travels along with the camera to the gallery.
-    const gallery = this.galleryX();
-    const x = THREE.MathUtils.smoothstep(this.now.look.x, gallery * 0.35, gallery * 0.65) * gallery;
+    // Each end of the wall has its own window. Between them the sun fades out, and the one set of
+    // lights moves over in the dark, so shadows are redrawn once instead of on every frame.
+    const along = this.now.look.x / this.galleryX();
+    const x = along > 0.5 ? this.galleryX() : 0;
     if (x !== this.rig.position.x) {
       this.rig.position.x = x;
       this.renderer.shadowMap.needsUpdate = true;
     }
+    const sun = THREE.MathUtils.smoothstep(Math.abs(along - 0.5), 0.02, 0.24);
+    this.key.intensity = (SUN + (still ? 0 : Math.sin(this.time * 0.35) * 0.35)) * sun;
+    this.soft.intensity = SKY * sun;
   }
 
   private moveCards(dt: number, still: boolean) {
