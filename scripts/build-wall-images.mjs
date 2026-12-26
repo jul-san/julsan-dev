@@ -20,10 +20,10 @@ const NAMED = {
   rusteric: "projects/rusteric-banner.png",
   "chess-cli": "projects/chesscli-banner.png",
   "starlink-observer": "projects/starlink-observer-banner.png",
-  me: "taiwan-headshot.jpg",
+  me: "about/me.jpg",
   photography: "taiwan.jpg",
   hiking: "hiking-headshot.jpg",
-  food: "moments/jul-22-2024.jpg",
+  food: "about/korean-bbq.jpg",
   games: "blog/video-games/ow.jpeg",
 };
 
