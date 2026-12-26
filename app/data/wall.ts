@@ -227,7 +227,8 @@ export const SECTIONS: Section[] = [
         title: "Symbotic",
         subtitle: "Software Engineering Co-op, Fall 2026",
         body: [
-          "Built an internal tool that simulates warehouse orders and inventory, so engineers can set up, test and debug in one place.",
+          "Built an internal web app in C# and .NET that simulates the orders and inventory flowing into a robotic warehouse.",
+          "It brings test setup, data and visuals into one place, so engineers can test services on their own and track down bugs without digging through the database by hand.",
         ],
         link: { label: "symbotic.com", href: "https://www.symbotic.com/" },
         tint: "#dfe8cf",
@@ -239,7 +240,8 @@ export const SECTIONS: Section[] = [
         title: "Johns Hopkins Applied Physics Laboratory",
         subtitle: "Software Engineering Intern, Summer 2026",
         body: [
-          "Built a team of AI agents that turns Jira tickets into pull requests, with people checking the work along the way.",
+          "Built a team of AI agents that takes a Jira ticket all the way to a pull request, with people checking the work along the way.",
+          "It was handed off for continued development. I also worked with domain experts to sharpen AI-written test scenarios.",
         ],
         link: { label: "jhuapl.edu", href: "https://www.jhuapl.edu/" },
         tint: "#cfdcea",
@@ -252,7 +254,8 @@ export const SECTIONS: Section[] = [
         title: "Pfizer",
         subtitle: "Software Engineering Intern, Summer 2025",
         body: [
-          "Prototyped AI search answers for a cancer support website, and stress-tested them for safety.",
+          "Prototyped AI answers for the search on This Is Living With Cancer, so patients get a direct response drawn only from the site's own articles.",
+          "I also built a pipeline that stress-tests the assistant with tricky prompts, and met with product managers across teams to keep improving it.",
         ],
         link: { label: "pfizer.com", href: "https://www.pfizer.com/" },
         tint: "#d5e2f2",
@@ -264,7 +267,8 @@ export const SECTIONS: Section[] = [
         title: "MIT Lincoln Laboratory",
         subtitle: "Software Engineering Intern, Summer 2024",
         body: [
-          "Built a Python tool that reads system diagrams and works out how ready a system is, replacing slow spreadsheet work.",
+          "Built a Python tool that reads system diagrams and runs NASA's readiness assessment on them, to show how ready a system is.",
+          "It replaced a slow process of filling in spreadsheets cell by cell, and I tested it against existing calculations to make sure the results matched.",
         ],
         link: { label: "ll.mit.edu", href: "https://www.ll.mit.edu/" },
         tint: "#e6dfee",
@@ -277,7 +281,8 @@ export const SECTIONS: Section[] = [
         title: "Northrop Grumman",
         subtitle: "Software Engineering Intern, Summer 2023",
         body: [
-          "Extended an aircraft data analysis tool to support more types of avionics data for a partner team.",
+          "Extended an aircraft data analysis tool, built in Java and JavaFX, to handle more types of avionics data.",
+          "The new support was for a partner team, so they could work with their data in the same tool.",
         ],
         link: { label: "northropgrumman.com", href: "https://www.northropgrumman.com/" },
         tint: "#efe3cb",

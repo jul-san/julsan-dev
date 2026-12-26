@@ -369,8 +369,13 @@
   .panel p {
     margin-bottom: 12px;
   }
+  /* Stays in view when the text is long enough to scroll. */
   .pager {
+    position: sticky;
+    bottom: -6px;
     margin-top: 4px;
+    padding-bottom: 6px;
+    background: #faf6ea;
   }
   @keyframes place {
     from {
