@@ -32,10 +32,14 @@ type Card = {
 };
 
 type Pose = { pos: THREE.Vector3; look: THREE.Vector3 };
+/** Moments on their own stretch of wall can be taller than the screen, so that view scrolls. */
+type Scroll = { range: number; unitsPerPx: number; at: number; goal: number };
 type Padding = { left: number; right: number; top: number; bottom: number };
 
 const FOV = 35;
 const TRAVEL_SECONDS = 1.35;
+/** The smallest a Polaroid may get before a view scrolls instead of shrinking, in CSS pixels per wall unit. */
+const MIN_PX_PER_UNIT = 72;
 /** How far a chosen Polaroid comes off the wall. */
 const LIFT = 1.5;
 /** How much of a photo's own color shows through the room's light, from 0 to 1. */
@@ -64,19 +68,25 @@ export class WallScene {
 
   private view: View = {};
   private hover: Hover = null;
+  private byKeyboard = false;
   private from: Pose = { pos: new THREE.Vector3(0, 0, 20), look: new THREE.Vector3() };
   private to: Pose = { pos: new THREE.Vector3(0, 0, 20), look: new THREE.Vector3() };
   private now: Pose = { pos: new THREE.Vector3(0, 0, 20), look: new THREE.Vector3() };
   private travel = 1;
+  private travelSeconds = TRAVEL_SECONDS;
+  private pullBack = 0;
+  private scroll: Scroll = { range: 0, unitsPerPx: 0, at: 0, goal: 0 };
+  private rig = new THREE.Group();
   private pointer = new THREE.Vector2();
   private drift = new THREE.Vector2();
   private raycaster = new THREE.Raycaster();
-  private press?: { x: number; y: number };
+  private press?: { x: number; y: number; lastY: number };
   private size = { w: 1, h: 1 };
   private time = 0;
   private last = 0;
   private pace = { frames: 0, seconds: 0 };
   private sharpness = 1;
+  private loaded = new Set<string>();
   private disposed = false;
   private resizer: ResizeObserver;
   private scratch = new THREE.Vector3();
@@ -103,6 +113,7 @@ export class WallScene {
     this.resize();
     this.now.pos.copy(this.to.pos);
     this.now.look.copy(this.to.look);
+    if (options.view.section?.endsWith("moments")) void this.loadPhotos("all-moments");
     const linked = this.selected();
     if (linked) void this.loadLarge(linked);
     if (!options.view.section && !options.reducedMotion) {
@@ -115,6 +126,7 @@ export class WallScene {
     canvas.addEventListener("pointermove", this.onPointerMove);
     canvas.addEventListener("pointerdown", this.onPointerDown);
     canvas.addEventListener("pointerup", this.onPointerUp);
+    canvas.addEventListener("wheel", this.onWheel, { passive: true });
     canvas.addEventListener("pointerleave", this.onPointerLeave);
     this.renderer.setAnimationLoop(this.frame);
     void this.loadPhotos();
@@ -128,13 +140,17 @@ export class WallScene {
     const card = this.selected();
     if (previous && previous !== card) this.dropLarge(previous);
     if (card) void this.loadLarge(card);
+    // Fetched on the way into Moments, so they are ready before anyone pans over.
+    if (view.section?.endsWith("moments")) void this.loadPhotos("all-moments");
     this.setHover(null);
     this.aim(false);
   }
 
-  setHover(hover: Hover) {
+  setHover(hover: Hover, byKeyboard = false) {
+    this.byKeyboard = byKeyboard;
     if (hover?.section === this.hover?.section && hover?.item === this.hover?.item) return;
     this.hover = hover;
+    if (hover?.item) this.reveal(hover.item);
     this.options.onHover(hover);
   }
 
@@ -146,6 +162,7 @@ export class WallScene {
     canvas.removeEventListener("pointermove", this.onPointerMove);
     canvas.removeEventListener("pointerdown", this.onPointerDown);
     canvas.removeEventListener("pointerup", this.onPointerUp);
+    canvas.removeEventListener("wheel", this.onWheel);
     canvas.removeEventListener("pointerleave", this.onPointerLeave);
     this.scene.traverse((node) => {
       if (!(node instanceof THREE.Mesh || node instanceof THREE.Points)) return;
@@ -162,9 +179,9 @@ export class WallScene {
 
   private addRoom() {
     const surface = plaster();
-    surface.repeat.set(9, 6);
+    surface.repeat.set(15, 7);
     const wall = new THREE.Mesh(
-      new THREE.PlaneGeometry(72, 48),
+      new THREE.PlaneGeometry(120, 56),
       new THREE.MeshStandardMaterial({ color: "#98a196", map: surface, bumpMap: surface, bumpScale: 0.35, roughness: 0.95 }),
     );
     wall.receiveShadow = true;
@@ -176,10 +193,10 @@ export class WallScene {
     soft.position.set(-5, 9, 12);
     soft.castShadow = true;
     soft.shadow.mapSize.set(2048, 2048);
-    Object.assign(soft.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 34 });
+    Object.assign(soft.shadow.camera, { left: -13, right: 13, top: 13, bottom: -15, near: 1, far: 38 });
     soft.shadow.radius = 5;
     soft.shadow.normalBias = 0.02;
-    this.scene.add(soft);
+    this.rig.add(soft, soft.target);
 
     this.key = new THREE.SpotLight("#ffc77e", 5.6, 0, 0.5, 0.35, 0);
     this.key.position.set(-15, 10, 19);
@@ -191,11 +208,12 @@ export class WallScene {
     this.key.shadow.camera.far = 45;
     this.key.shadow.radius = 3;
     this.key.shadow.normalBias = 0.02;
-    this.scene.add(this.key, this.key.target);
+    this.rig.add(this.key, this.key.target);
+    this.scene.add(this.rig);
 
     // Darkens the wall behind a chosen Polaroid.
     this.shade = new THREE.Mesh(
-      new THREE.PlaneGeometry(72, 48),
+      new THREE.PlaneGeometry(120, 56),
       new THREE.MeshBasicMaterial({ color: "#10131f", transparent: true, opacity: 0, depthWrite: false }),
     );
     this.shade.position.z = 0.8;
@@ -213,7 +231,8 @@ export class WallScene {
         map: this.dot, color: "#ffd9a8", size: 0.09, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending,
       }),
     );
-    this.scene.add(this.dust, this.lights);
+    this.rig.add(this.dust);
+    this.scene.add(this.lights);
   }
 
   private cardGeometry(format: Format, bend: number) {
@@ -323,11 +342,12 @@ export class WallScene {
     const { w, h } = this.layout.home;
     const points: number[] = [];
     const wire = new THREE.MeshStandardMaterial({ color: "#2a2f35", roughness: 0.8 });
-    const hooks = this.orientation === "landscape" ? 6 : 3;
-    // Wide enough to run off the edges of very wide or tall screens.
-    const reach = w * 0.9;
+    // From off the left edge of very wide screens to past the end of the gallery.
+    const left = -w * 0.9;
+    const right = this.galleryX() + w * 0.75;
+    const hooks = Math.round((right - left) / (this.orientation === "landscape" ? 5.8 : 5.6));
     for (let i = 0; i < hooks; i++) {
-      const [x1, x2] = [-reach + (i / hooks) * reach * 2, -reach + ((i + 1) / hooks) * reach * 2];
+      const [x1, x2] = [left + (i / hooks) * (right - left), left + ((i + 1) / hooks) * (right - left)];
       const y = h / 2 - 0.12;
       const sag = 0.5 + (i % 2) * 0.22;
       const curve = new THREE.QuadraticBezierCurve3(
@@ -351,15 +371,23 @@ export class WallScene {
     this.lights.add(this.bulbs);
   }
 
-  private async loadPhotos() {
-    // The photos people see first load first; Moments has the most, so it goes last.
-    const queue = [...this.cards];
+  private galleryX() {
+    return this.layout.clusters.find((c) => c.id === "all-moments")!.box.x;
+  }
+
+  /** Loads the main wall, or the gallery, which waits until someone heads that way. */
+  private async loadPhotos(part: "main" | "all-moments" = "main") {
+    if (this.loaded.has(part)) return;
+    this.loaded.add(part);
+    const gallery = part === "all-moments";
+    const queue = this.cards.filter((c) => (c.placed.section === "all-moments") === gallery);
+    const detail = (this.size.w < 700 ? 380 : 500) * (gallery ? 0.6 : 1);
     const worker = async () => {
       for (let card = queue.shift(); card && !this.disposed; card = queue.shift()) {
         try {
           const img = await loadImage(`/image/wall/sm/${card.placed.item.id}.webp`);
           if (this.disposed) return;
-          card.small = drawPolaroid(card.placed.item, img, this.options.font, this.size.w < 700 ? 380 : 500);
+          card.small = drawPolaroid(card.placed.item, img, this.options.font, detail);
           if (!card.large) this.setMap(card, card.small);
         } catch {
           // The caption still shows on an undeveloped photo.
@@ -442,6 +470,37 @@ export class WallScene {
     return { look, pos: pos.multiplyScalar(distance).add(look) };
   }
 
+  /** Shows the whole gallery if its photos stay big enough, or else its full width, to scroll down. */
+  private frameGallery(box: Box, pad: Padding): Pose {
+    const free = { w: this.size.w - pad.left - pad.right, h: this.size.h - pad.top - pad.bottom };
+    const fitsWhole = Math.min(free.w / box.w, free.h / box.h) >= MIN_PX_PER_UNIT;
+    const shown = fitsWhole ? box.h : Math.min(box.h, (free.h * box.w) / free.w);
+    const range = box.h - shown;
+    const goal = Math.min(this.scroll.goal, range);
+    this.scroll = { range, unitsPerPx: box.w / free.w, at: goal, goal };
+    return this.frameBox({ ...box, y: box.y + range / 2 - goal, h: shown }, 0, pad, 0, 0);
+  }
+
+  private canScroll() {
+    return this.view.section === "all-moments" && !this.view.item && this.scroll.range > 0;
+  }
+
+  private scrollBy(px: number) {
+    if (!this.canScroll()) return;
+    this.scroll.goal = THREE.MathUtils.clamp(this.scroll.goal + px * this.scroll.unitsPerPx, 0, this.scroll.range);
+  }
+
+  /** Scrolls so that a gallery photo is on screen, for people using a keyboard. */
+  private reveal(id: string) {
+    if (!this.canScroll() || !this.byKeyboard) return;
+    const gallery = this.layout.clusters.find((c) => c.id === "all-moments")!;
+    const placed = gallery.items.find((p) => p.item.id === id);
+    if (!placed) return;
+    const { box } = gallery;
+    const shown = box.h - this.scroll.range;
+    this.scroll.goal = THREE.MathUtils.clamp(box.y + box.h / 2 - placed.y - shown / 2, 0, this.scroll.range);
+  }
+
   private aim(instant: boolean) {
     const { w, h } = this.size;
     const phone = w < 760;
@@ -456,12 +515,23 @@ export class WallScene {
       this.to = this.frameBox({ x: card.placed.x, y: card.placed.y, w: cw * s, h: ch * s }, LIFT, pad, phone ? 0 : -0.1, 0.03);
     } else if (cluster) {
       const pad = phone ? { left: 14, right: 14, top: 76, bottom: 40 } : { left: w * 0.08, right: w * 0.08, top: 76, bottom: 44 };
-      // Seen from a little toward the middle of the wall, so the photos have depth.
-      this.to = this.frameBox(cluster.box, 0, pad, phone ? 0 : THREE.MathUtils.clamp(-cluster.box.x * 0.035, -0.2, 0.2), 0);
+      // Leave room for the button at the bottom.
+      if (cluster.id === "moments") pad.bottom = 104;
+      if (cluster.id === "all-moments") {
+        if (!phone) pad.left = pad.right = w * 0.04;
+        this.to = this.frameGallery(cluster.box, pad);
+      } else {
+        // Seen from a little toward the middle of the wall, so the photos have depth.
+        this.to = this.frameBox(cluster.box, 0, pad, phone ? 0 : THREE.MathUtils.clamp(-cluster.box.x * 0.035, -0.2, 0.2), 0);
+      }
     } else {
       this.to = this.frameBox(this.layout.home, 0, { left: 0, right: 0, top: 0, bottom: 0 }, 0, 0);
     }
     this.from = { pos: this.now.pos.clone(), look: this.now.look.clone() };
+    // Longer trips take longer, and step back from the wall on the way.
+    const far = Math.min(1, Math.max(0, Math.abs(this.to.look.x - this.from.look.x) - 8) / 14);
+    this.travelSeconds = TRAVEL_SECONDS + far * 0.75;
+    this.pullBack = far * 3;
     this.travel = instant || this.options.reducedMotion ? 1 : 0;
   }
 
@@ -475,7 +545,13 @@ export class WallScene {
     return first && this.cards.find((c) => c.mesh === first.object);
   }
 
+  private onWheel = (event: WheelEvent) => this.scrollBy(event.deltaMode ? event.deltaY * 30 : event.deltaY);
+
   private onPointerMove = (event: PointerEvent) => {
+    if (this.press && this.canScroll()) {
+      this.scrollBy(this.press.lastY - event.clientY);
+      this.press.lastY = event.clientY;
+    }
     if (event.pointerType === "touch") return;
     this.pointer.set((event.clientX / this.size.w) * 2 - 1, 1 - (event.clientY / this.size.h) * 2);
     if (this.view.item) return;
@@ -487,12 +563,13 @@ export class WallScene {
   };
 
   private onPointerLeave = () => {
+    this.press = undefined;
     this.pointer.set(0, 0);
     this.setHover(null);
   };
 
   private onPointerDown = (event: PointerEvent) => {
-    this.press = { x: event.clientX, y: event.clientY };
+    this.press = { x: event.clientX, y: event.clientY, lastY: event.clientY };
   };
 
   private onPointerUp = (event: PointerEvent) => {
@@ -504,7 +581,7 @@ export class WallScene {
     if (this.view.item) {
       if (card !== this.selected()) this.options.onSelect({ section: this.view.section });
     } else if (!card) {
-      if (this.view.section) this.options.onSelect({});
+      if (this.view.section) this.options.onSelect(this.view.section === "all-moments" ? { section: "moments" } : {});
     } else if (card.placed.section === this.view.section) {
       this.options.onSelect({ section: card.placed.section, item: card.placed.item.id });
     } else {
@@ -562,9 +639,16 @@ export class WallScene {
   }
 
   private moveCamera(dt: number, elapsed: number, still: boolean) {
-    this.travel = Math.min(1, this.travel + elapsed / TRAVEL_SECONDS);
+    this.travel = Math.min(1, this.travel + elapsed / this.travelSeconds);
     const t = ease(Math.max(0, this.travel));
+    if (this.canScroll()) {
+      const { at, goal } = this.scroll;
+      this.scroll.at = still ? goal : damp(at, goal, 12, dt);
+      this.to.pos.y -= this.scroll.at - at;
+      this.to.look.y -= this.scroll.at - at;
+    }
     this.now.pos.lerpVectors(this.from.pos, this.to.pos, t);
+    this.now.pos.z += Math.sin(Math.PI * t) * this.pullBack;
     this.now.look.lerpVectors(this.from.look, this.to.look, t);
     this.camera.position.copy(this.now.pos);
     if (!still) {
@@ -575,6 +659,14 @@ export class WallScene {
       this.camera.position.y += this.drift.y * reach * 0.7;
     }
     this.camera.lookAt(this.now.look);
+
+    // The window light travels along with the camera to the gallery.
+    const gallery = this.galleryX();
+    const x = THREE.MathUtils.smoothstep(this.now.look.x, gallery * 0.35, gallery * 0.65) * gallery;
+    if (x !== this.rig.position.x) {
+      this.rig.position.x = x;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
   }
 
   private moveCards(dt: number, still: boolean) {
@@ -611,7 +703,7 @@ export class WallScene {
       const s = selected.placed.scale;
       goal.set(selected.placed.x + (w / 2 - 0.04) * s, selected.placed.y + (h / 2 - 0.22) * s, LIFT + 0.12);
     } else if (cluster) {
-      goal.set(cluster.label.x + 1.35, cluster.label.y + 0.02, 0.2);
+      goal.set(cluster.label.x + (cluster.id === "all-moments" ? 1.9 : 1.35), cluster.label.y + 0.02, 0.2);
     } else goal.copy(home);
 
     const distance = group.position.distanceTo(goal);

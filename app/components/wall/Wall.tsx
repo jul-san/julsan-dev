@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import { FaEnvelope, FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
-import { findSection, PROFILE, SECTIONS, type SectionId } from "../../data/wall";
+import { findSection, GALLERY, PROFILE, SECTIONS, type SectionId } from "../../data/wall";
 import { WallScene, type View } from "./WallScene";
 import WallList from "./WallList";
 import styles from "./wall.module.css";
@@ -95,7 +94,8 @@ export default function Wall() {
     go({ section: section.id, item: section.items[(index + by + length) % length].id });
   };
 
-  const back = () => go(view.item ? { section: view.section } : {});
+  const parent: View = item ? { section: view.section } : section === GALLERY ? { section: "moments" } : {};
+  const back = () => go(parent);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -137,7 +137,7 @@ export default function Wall() {
       </header>
 
       <nav aria-label="Sections">
-        {SECTIONS.map(({ id, label }) => (
+        {[...SECTIONS, GALLERY].map(({ id, label }) => (
           <button
             key={id}
             ref={(el) => {
@@ -146,8 +146,8 @@ export default function Wall() {
             }}
             className={styles.label}
             data-active={hovered === id && !section}
-            data-hidden={section ? section.id !== id || !!item : false}
-            inert={!!section}
+            data-hidden={section ? section.id !== id || !!item : id === GALLERY.id}
+            inert={!!section || id === GALLERY.id}
             onClick={() => go({ section: id })}
             onMouseEnter={() => scene.current?.setHover({ section: id })}
             onMouseLeave={() => scene.current?.setHover(null)}
@@ -165,14 +165,15 @@ export default function Wall() {
       {section && (
         <div className={styles.bar}>
           <button onClick={back} className={styles.barButton}>
-            <span aria-hidden="true">←</span> {item ? section.label : "Whole wall"}
+            <span aria-hidden="true">←</span> {findSection(parent.section)?.label ?? "Whole wall"}
           </button>
-          {section.id === "moments" && !item && (
-            <Link href="/moments" className={styles.barButton}>
-              All moments <span aria-hidden="true">→</span>
-            </Link>
-          )}
         </div>
+      )}
+
+      {section?.id === "moments" && !item && (
+        <button className={styles.more} onClick={() => go({ section: GALLERY.id })}>
+          See all {GALLERY.items.length} moments <span aria-hidden="true">→</span>
+        </button>
       )}
 
       {/* The photos are drawn on the canvas, so keyboards and screen readers use these. */}
@@ -182,7 +183,7 @@ export default function Wall() {
             <li key={i.id}>
               <button
                 onClick={() => go({ section: section.id, item: i.id })}
-                onFocus={() => scene.current?.setHover({ section: section.id, item: i.id })}
+                onFocus={() => scene.current?.setHover({ section: section.id, item: i.id }, true)}
                 onBlur={() => scene.current?.setHover(null)}
               >
                 {i.title}

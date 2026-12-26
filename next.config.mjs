@@ -1,7 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Projects now live on the wall, so old links open that part of it.
-  redirects: async () => [{ source: "/projects", destination: "/#projects", permanent: false }],
+  // Everything lives on the wall now, so old links open that part of it.
+  redirects: async () => [
+    { source: "/projects", destination: "/#projects", permanent: false },
+    { source: "/moments", destination: "/#all-moments", permanent: false },
+  ],
 };
 
 export default nextConfig;

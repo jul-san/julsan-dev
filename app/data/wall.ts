@@ -2,7 +2,7 @@ import { MOMENTS } from "./moments";
 
 /** Frame shapes: classic square, tall Instax mini, Instax wide, and a 2:1 banner for project art. */
 export type Format = "square" | "mini" | "wide" | "banner";
-export type SectionId = "experience" | "education" | "projects" | "about" | "moments";
+export type SectionId = "experience" | "education" | "projects" | "about" | "moments" | "all-moments";
 
 export type Polaroid = {
   /** Also the file name in public/image/wall/{sm,lg}, and the URL: #section/id */
@@ -37,10 +37,92 @@ export const PROFILE = {
 const BLUE = "#23408f";
 const RED = "#b3262b";
 
-const moment = (file: string, caption: string, format: Format, extra: Partial<Polaroid> = {}): Polaroid => {
-  const source = MOMENTS.find((m) => m.path.endsWith(`/${file}.jpg`));
-  return { id: file, format, caption, title: source?.caption ?? caption, subtitle: source?.date, ...extra };
+/** What's written on each moment's frame, and its shape. Titles and dates come from moments.ts. */
+const CAPTIONS: Record<string, [caption: string, format: Format, ink?: string]> = {
+  "aug-4-2025": ["midnight subway", "wide"],
+  "aug-2-2025": ["HEYTEA #20", "square", RED],
+  "jul-12-2025": ["Williamsburg", "square"],
+  "jul-11-2025": ["Manhattanhenge", "wide", RED],
+  "jun-22-2025": ["cow photobomb", "square"],
+  "jun-21-2025": ["Macau", "mini", RED],
+  "jun-20-2025": ["pondering", "mini"],
+  "jun-19-2025": ["Hong Kong", "square", BLUE],
+  "jun-16-2025": ["caught off guard", "wide"],
+  "jun-14-2025": ["Elephant Mtn.", "square"],
+  "jun-13-2025": ["post-1.4 kg", "square", BLUE],
+  "jun-7-2025": ["1.4 kg dinner", "wide"],
+  "jun-6-2025": ["last night out", "square", RED],
+  "jun-5-2025": ["SNU buddies", "wide", BLUE],
+  "may-19-2025": ["snorkeling", "square", BLUE],
+  "may-15-2025": ["my roommate, the MC", "wide"],
+  "may-9-2025": ["so many lights", "mini"],
+  "may-4-2025": ["we started at 4am", "square", RED],
+  "apr-27-2025": ["Lotte World suits", "wide", RED],
+  "apr-26-2025": ["chicken jockey!", "wide"],
+  "apr-25-2025": ["meerkats", "square", BLUE],
+  "apr-6-2025": ["Group 6", "wide"],
+  "mar-28-2025": ["Han River", "square"],
+  "mar-23-2025": ["photo of a photo", "square"],
+  "mar-20-2025": ["losing at poker", "square", RED],
+  "mar-15-2025": ["Gwanaksan", "square"],
+  "mar-5-2025": ["hanbok", "square"],
+  "feb-16-2025": ["Lincoln Lab reunion", "wide", BLUE],
+  "oct-13-2024": ["sleepy", "square", BLUE],
+  "oct-12-2024": ["SASE 2024", "wide"],
+  "oct-10-2024": ["pre-tag", "square"],
+  "aug-2-2024": ["farewell Boston", "square", RED],
+  "aug-2-2024-2": ["connoisseurs", "square"],
+  "jul-28-2024": ["Boda Borg", "square", BLUE],
+  "jul-27-2024": ["Charles River", "wide", BLUE],
+  "jul-22-2024": ["best in N. America?", "wide", RED],
+  "jul-15-2024": ["we over-ordered", "wide"],
+  "jul-13-2024": ["Cadillac Mtn.", "wide"],
+  "jul-13-2024-2": ["Sand Beach", "square", BLUE],
+  "jul-6-2024": ["donut hats", "square", RED],
+  "jul-5-2024": ["Rockefeller", "square"],
+  "jul-4-2024": ["mid tacos", "wide"],
+  "jun-28-2024": ["back to the future", "square", RED],
+  "jun-22-2024": ["grazie", "wide"],
+  "jun-21-2024-2": ["shawarma", "square", BLUE],
+  "jun-21-2024-3": ["Celtics parade", "square"],
+  "jun-19-2024": ["beach day", "wide", BLUE],
+  "jun-10-2024": ["first climb", "square", BLUE],
+  "jun-9-2024": ["dragon boats", "square", RED],
+  "jun-8-2024": ["didn't lose a bet", "square"],
+  "jun-1-2024": ["Mt. Monadnock", "square"],
+  "apr-30-2024": ["goodbye KBBQ", "wide", RED],
+  "apr-19-2024": ["K-pop night?", "square"],
+  "mar-23-2024": ["Holi", "square", RED],
+  "feb-28-2024": ["pre-pie", "square"],
+  "feb-25-2024": ["my bigs", "square", RED],
+  "feb-3-2024": ["cheffin'", "square"],
+  "jan-14-2024": ["Kanye bear", "wide"],
+  "jan-13-2024": ["pho dinner", "square", BLUE],
+  "dec-18-2023": ["grad pics", "square"],
+  "oct-29-2023": ["Halloween", "wide", RED],
+  "oct-22-2023": ["30 min to close", "square"],
+  "oct-14-2023": ["SASE 2023", "wide"],
+  "sep-24-2023": ["SASE bonding", "wide", BLUE],
+  "sep-30-2023": ["got pied", "square"],
+  "apr-25-2023": ["Ken in a fountain", "wide"],
+  "mar-12-2023": ["bing chilling", "wide"],
+  "mar-5-2023": ["bina & bulian", "square", RED],
+  "dec-1-2022": ["board gamin'", "wide"],
+  "nov-19-2022": ["definitely sober", "square"],
+  "nov-11-2022": ["the fair", "square", BLUE],
+  "oct-9-2022": ["first H Mart", "square"],
+  "oct-7-2022-2": ["Atlanta", "wide"],
+  "oct-7-2022": ["first convention!", "wide", RED],
+  "aug-27-2022": ["first friends", "square"],
 };
+
+const ALL_MOMENTS = MOMENTS.map((source): Polaroid => {
+  const id = source.path.replace(/^.*\/|\.jpg$/g, "");
+  const [caption, format, ink] = CAPTIONS[id] ?? [source.caption, "square"];
+  return { id, format, caption, ink, title: source.caption, subtitle: source.date };
+});
+
+const moment = (id: string) => ALL_MOMENTS.find((m) => m.id === id)!;
 
 export const SECTIONS: Section[] = [
   {
@@ -250,32 +332,35 @@ export const SECTIONS: Section[] = [
     id: "moments",
     label: "Moments",
     items: [
-      moment("aug-4-2025", "midnight subway", "wide"),
-      moment("jun-19-2025", "Hong Kong", "square", { ink: BLUE }),
-      moment("may-9-2025", "so many lights", "mini"),
-      moment("jul-12-2025", "Williamsburg", "square"),
-      moment("apr-27-2025", "Lotte World suits", "wide", { ink: RED }),
-      moment("mar-5-2025", "hanbok", "square"),
-      moment("mar-23-2024", "Holi", "square", { ink: RED }),
-      moment("jul-13-2024", "Cadillac Mtn.", "wide"),
-      moment("jun-21-2025", "Macau", "mini", { ink: RED }),
-      moment("mar-23-2025", "photo of a photo", "square"),
-      moment("jul-27-2024", "Charles River", "wide", { ink: BLUE }),
-      moment("dec-18-2023", "grad pics", "square"),
-      moment("jun-14-2025", "Elephant Mtn.", "square"),
-      moment("oct-13-2024", "sleepy", "square", { ink: BLUE }),
-      moment("mar-12-2023", "bing chilling", "wide"),
-      moment("aug-2-2025", "HEYTEA #20", "square", { ink: RED }),
-      moment("jun-20-2025", "pondering", "mini"),
-      moment("oct-7-2022-2", "Atlanta", "wide"),
-      moment("jun-10-2024", "first climb", "square", { ink: BLUE }),
-      moment("mar-28-2025", "Han River", "square"),
-      moment("jul-6-2024", "donut hats", "square", { ink: RED }),
-      moment("oct-14-2023", "SASE 2023", "wide"),
-      moment("may-19-2025", "snorkeling", "square", { ink: BLUE }),
-      moment("mar-15-2025", "Gwanaksan", "square"),
+      moment("aug-4-2025"),
+      moment("jun-19-2025"),
+      moment("may-9-2025"),
+      moment("jul-12-2025"),
+      moment("apr-27-2025"),
+      moment("mar-5-2025"),
+      moment("mar-23-2024"),
+      moment("jul-13-2024"),
+      moment("jun-21-2025"),
+      moment("mar-23-2025"),
+      moment("jul-27-2024"),
+      moment("dec-18-2023"),
+      moment("jun-14-2025"),
+      moment("oct-13-2024"),
+      moment("mar-12-2023"),
+      moment("aug-2-2025"),
+      moment("jun-20-2025"),
+      moment("oct-7-2022-2"),
+      moment("jun-10-2024"),
+      moment("mar-28-2025"),
+      moment("jul-6-2024"),
+      moment("oct-14-2023"),
+      moment("may-19-2025"),
+      moment("mar-15-2025"),
     ],
   },
 ];
 
-export const findSection = (id?: string) => SECTIONS.find((s) => s.id === id);
+/** Every moment, on its own stretch of the wall. Reached from Moments, so it isn't on the home view. */
+export const GALLERY: Section = { id: "all-moments", label: "All moments", items: ALL_MOMENTS };
+
+export const findSection = (id?: string) => [...SECTIONS, GALLERY].find((s) => s.id === id);

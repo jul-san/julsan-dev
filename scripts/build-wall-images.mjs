@@ -1,6 +1,7 @@
 // Makes the small and large web copies of every photo on the Polaroid wall.
-// Run `npm run wall:images` after adding a photo here and in app/data/wall.ts.
-import { mkdir } from "node:fs/promises";
+// Run `npm run wall:images` after adding a photo here and in app/data/wall.ts
+// (or, for a moment, in app/data/moments.ts).
+import { mkdir, readFile } from "node:fs/promises";
 import sharp from "sharp";
 
 const IN = "public/image";
@@ -26,12 +27,8 @@ const NAMED = {
   games: "blog/video-games/ow.jpeg",
 };
 
-const MOMENTS = [
-  "aug-4-2025", "aug-2-2025", "jul-12-2025", "jun-21-2025", "jun-20-2025", "jun-19-2025",
-  "jun-14-2025", "may-19-2025", "may-9-2025", "apr-27-2025", "mar-28-2025", "mar-23-2025",
-  "mar-15-2025", "mar-5-2025", "oct-13-2024", "jul-27-2024", "jul-13-2024", "jul-6-2024",
-  "jun-10-2024", "mar-23-2024", "dec-18-2023", "oct-14-2023", "mar-12-2023", "oct-7-2022-2",
-];
+// Every photo listed in app/data/moments.ts is on the wall.
+const MOMENTS = [...(await readFile("app/data/moments.ts", "utf8")).matchAll(/image\/moments\/([\w-]+)\.jpg/g)].map((m) => m[1]);
 
 const sources = { ...NAMED, ...Object.fromEntries(MOMENTS.map((m) => [m, `moments/${m}.jpg`])) };
 

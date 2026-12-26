@@ -1,4 +1,4 @@
-import { SECTIONS, type Format, type Polaroid, type SectionId } from "../../data/wall";
+import { GALLERY, SECTIONS, type Format, type Polaroid, type SectionId } from "../../data/wall";
 
 /** All sizes are in wall units. A square Polaroid is 1 unit wide. */
 export const FRAMES: Record<Format, { w: number; h: number; photo: [x: number, y: number, w: number, h: number] }> = {
@@ -14,7 +14,8 @@ export type Placed = { item: Polaroid; section: SectionId; x: number; y: number;
 export type Cluster = { id: SectionId; box: Box; label: { x: number; y: number }; items: Placed[] };
 export type WallLayout = { home: Box; clusters: Cluster[]; items: Placed[] };
 
-type Spec = { x: number; y: number; scale: number; rows: number[]; gapY: number; labelX?: number };
+/** `rows` lists how many go in each row, or is one number to share them out evenly. */
+type Spec = { x: number; y: number; scale: number; rows: number[] | number; gapY: number; labelX?: number; mess?: number };
 
 const SPECS: Record<Orientation, { home: Box; sections: Record<SectionId, Spec> }> = {
   landscape: {
@@ -25,6 +26,7 @@ const SPECS: Record<Orientation, { home: Box; sections: Record<SectionId, Spec> 
       projects: { x: 6.75, y: 2.5, scale: 1.36, rows: [2, 2, 1], gapY: 0.99 },
       about: { x: -6.6, y: -2.95, scale: 1.42, rows: [2, 3], gapY: 1.14 },
       moments: { x: 3.45, y: -3.4, scale: 1.05, rows: [9, 8, 7], gapY: 1.17, labelX: 5.2 },
+      "all-moments": { x: 23, y: -0.3, scale: 1, rows: 6, gapY: 1.12, mess: 1.7 },
     },
   },
   portrait: {
@@ -35,6 +37,7 @@ const SPECS: Record<Orientation, { home: Box; sections: Record<SectionId, Spec> 
       projects: { x: 2.35, y: 3.85, scale: 1.2, rows: [2, 2, 1], gapY: 0.99 },
       about: { x: -2.3, y: -6, scale: 1.55, rows: [2, 2, 1], gapY: 1.16 },
       moments: { x: 2.3, y: -6.35, scale: 0.92, rows: [4, 4, 4, 4, 4, 4], gapY: 1.16 },
+      "all-moments": { x: 14, y: -2.1, scale: 1, rows: 19, gapY: 1.12, mess: 1.5 },
     },
   },
 };
@@ -47,17 +50,32 @@ function seeded(seed: number) {
   };
 }
 
+/** Shares items between rows so that every row comes out about as wide as the others. */
+function shareOut(items: Polaroid[], rows: number): number[] {
+  const width = (list: Polaroid[]) => list.reduce((sum, item) => sum + FRAMES[item.format].w + 0.08, 0);
+  const target = width(items) / rows;
+  const counts = Array<number>(rows).fill(0);
+  let reached = 0;
+  for (const item of items) {
+    const w = width([item]);
+    counts[Math.min(rows - 1, Math.floor((reached + w / 2) / target))]++;
+    reached += w;
+  }
+  return counts;
+}
+
 export function buildLayout(orientation: Orientation): WallLayout {
   const { home, sections } = SPECS[orientation];
-  let stack = 0;
 
-  const clusters = SECTIONS.map((section, sectionIndex): Cluster => {
+  const clusters = [...SECTIONS, GALLERY].map((section, sectionIndex): Cluster => {
     const spec = sections[section.id];
     const random = seeded(4021 + sectionIndex * 977);
+    const mess = spec.mess ?? 1;
+    const rows = typeof spec.rows === "number" ? shareOut(section.items, spec.rows) : spec.rows;
     const items: Placed[] = [];
     let next = 0;
 
-    spec.rows.forEach((count, row) => {
+    rows.forEach((count, row) => {
       const rowItems = section.items.slice(next, next + count);
       next += count;
       const total = rowItems.reduce((sum, item) => sum + FRAMES[item.format].w, 0) + (rowItems.length - 1) * 0.08;
@@ -67,11 +85,11 @@ export function buildLayout(orientation: Orientation): WallLayout {
         items.push({
           item,
           section: section.id,
-          x: spec.x + (x + w / 2 + random() * 0.05) * spec.scale,
-          y: spec.y + (((spec.rows.length - 1) / 2 - row) * spec.gapY + random() * 0.07) * spec.scale,
-          // Each one rests slightly above the last, so overlapping frames never flicker.
-          z: 0.03 + (stack++ % 12) * 0.012,
-          rot: random() * 0.14,
+          x: spec.x + (x + w / 2 + random() * 0.05 * mess) * spec.scale,
+          y: spec.y + (((rows.length - 1) / 2 - row) * spec.gapY + random() * 0.07 * mess) * spec.scale,
+          // Upper rows rest on top of lower ones, so a photo never covers the caption above it.
+          z: 0.03 + (rows.length - 1 - row) * Math.min(0.035, 0.2 / rows.length) + (items.length % 2) * 0.005,
+          rot: random() * 0.14 * mess,
           scale: spec.scale,
         });
         x += w + 0.08;

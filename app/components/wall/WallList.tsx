@@ -1,4 +1,4 @@
-import { PROFILE, SECTIONS } from "../../data/wall";
+import { GALLERY, PROFILE, SECTIONS } from "../../data/wall";
 import styles from "./wall.module.css";
 
 /** The same content as a plain page, for browsers that can't draw the 3D wall. */
@@ -11,7 +11,7 @@ export default function WallList() {
         <a href="https://www.linkedin.com/in/jul-san">LinkedIn</a> <a href="https://github.com/jul-san">GitHub</a>{" "}
         <a href="mailto:julianwsan@pm.me">Email</a>
       </p>
-      {SECTIONS.map((section) => (
+      {SECTIONS.map((s) => (s.id === "moments" ? GALLERY : s)).map((section) => (
         <section key={section.id}>
           <h2>{section.label}</h2>
           <div className={styles.listGrid}>
